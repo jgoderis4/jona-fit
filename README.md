@@ -48,7 +48,9 @@ design-reference/       Originele Stitch-mockups + design system
 - **Fase 2 — trainingsinhoud: klaar.** 14-daagse cyclus als data (`src/data/trainingen.js`): kettlebell-bovenlichaam + military-calisthenics-buikspieren. Training-scherm toont de sessie van vandaag met spierlabels, stille demo, reps (normaal/licht), rondes afvinken + afronden (persistent, telt mee voor streak). Inhoudsvoorstel staat in [TRAINING-PLAN.md](./TRAINING-PLAN.md).
 - **Demo per oefening:** stille animatie (offline) die de beweging toont; kaart ondersteunt ook een ingesloten gedempte video (`videoId`) als die er is, anders de animatie. Internet is altijd beschikbaar (5G), dus inline video mag.
 
-Volgende: **Fase 3 — Fotodagboek** (foto's als blobs in IndexedDB, vergelijken, verwijderen). Zie de roadmap in [PRD.md](./PRD.md).
+- **Fase 3 — Fotodagboek: klaar.** Foto's maken/kiezen → als blob in IndexedDB met datum + daggewicht + label; archief met miniaturen; naast elkaar vergelijken (oudste vs. nieuwste of eigen selectie) met gewichtsdelta; selecteren en verwijderen.
+
+Volgende: **Fase 4 — Instellingen, back-up & herinneringen** (.ics-generatie, export/import inclusief foto's, profiel bewerken). Zie de roadmap in [PRD.md](./PRD.md).
 
 ### Data-laag (Fase 1)
 

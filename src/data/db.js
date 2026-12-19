@@ -55,6 +55,22 @@ export async function verwijderDag(datum) {
   await (await getDB()).delete(STORES.DAGEN, datum);
 }
 
+// --- Foto's ----------------------------------------------------------------
+export async function voegFotoToe(foto) {
+  const db = await getDB();
+  return db.add(STORES.FOTOS, { ...foto, aangemaakt: new Date().toISOString() });
+}
+
+export async function getAlleFotos() {
+  const all = await (await getDB()).getAll(STORES.FOTOS);
+  // Oplopend op datum (oud → nieuw), dan op id.
+  return all.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.id - b.id));
+}
+
+export async function verwijderFoto(id) {
+  await (await getDB()).delete(STORES.FOTOS, id);
+}
+
 // --- Instellingen ----------------------------------------------------------
 export async function getInstelling(key, standaard = undefined) {
   const rec = await (await getDB()).get(STORES.INSTELLINGEN, key);

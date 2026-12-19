@@ -43,6 +43,17 @@ design-reference/       Originele Stitch-mockups + design system
 
 ## Status
 
-**Fase 0 — projectopzet: klaar.** Werkende PWA-shell met alle 4 schermen, design system, lokale fonts, offline service worker en iconen. Interacties zijn nog demo (geen opslag).
+- **Fase 0 — projectopzet: klaar.** PWA-shell, 4 schermen, design system, lokale fonts, offline service worker, iconen.
+- **Fase 1 — data-laag + dagelijkse registratie: klaar.** Echte opslag in IndexedDB (`src/data/`): gewicht/stappen opslaan, bewerken, verwijderen; KPI's, gewichtsdelta, stappen-%, dynamische grafiek, training afvinken + streak, cyclusdag, stappendoel en "data wissen".
+- **Training:** inline automatisch spelende demo-animatie per oefening + "Volledige video"-knop.
 
-Volgende: **Fase 1 — data-laag (IndexedDB) + echte dagelijkse registratie.** Zie de roadmap in [PRD.md](./PRD.md).
+Volgende: **Fase 2 — trainingsinhoud** (14-daagse cyclus als data, sessie van vandaag, rondes/afronden persistent). Zie de roadmap in [PRD.md](./PRD.md).
+
+### Data-laag (Fase 1)
+
+```
+src/data/
+  db.js       IndexedDB-wrapper (stores: dagregistraties, fotos, instellingen)
+  model.js    datumhelpers + afgeleide status (cyclusdag, streak, delta, grafiekreeks)
+```
+Standaardwaarden (profiel, startgewicht 95 kg, streef 85–90, doel 10.000) worden bij eerste gebruik gezaaid.

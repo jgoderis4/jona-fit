@@ -1,9 +1,76 @@
-// Overzicht (home) — Fase 0: statische shell met demo-interacties.
-// Fase 1 vervangt de placeholderwaarden door echte data uit IndexedDB.
+// Overzicht (home) — Fase 1: gekoppeld aan IndexedDB (echte opslag).
+import {
+  vandaagISO, dagLabel, formatGewicht, formatStappen,
+  parseGewicht, parseStappen,
+} from '../data/model.js';
+import { patchDag, verwijderDag } from '../data/db.js';
 
-export function render() {
+// Welke dag wordt in het formulier bewerkt (null = vandaag).
+let bewerkDatum = null;
+
+function formatDelta(delta) {
+  if (delta == null) return null;
+  const afgerond = Math.round(delta * 10) / 10;
+  const teken = afgerond > 0 ? '+' : afgerond < 0 ? '-' : '';
+  const waarde = Math.abs(afgerond).toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const positief = afgerond <= 0; // afvallen = goed
+  return {
+    tekst: `${teken}${waarde} kg`,
+    cls: positief ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container',
+  };
+}
+
+function weegGrafiek(reeks, instellingen) {
+  const punten = reeks.slice(-14);
+  if (punten.length < 2) {
+    return `<div class="w-full bg-surface-container-lowest rounded-md p-gutter-lg border border-outline-variant text-center">
+      <p class="font-body text-body-md text-on-surface-variant">Nog te weinig metingen voor een grafiek.</p>
+      <p class="font-label text-label-sm text-outline">Voer een paar avonden je gewicht in.</p>
+    </div>`;
+  }
+  const streefMin = instellingen.streefMin ?? 85;
+  const streefMax = instellingen.streefMax ?? 90;
+  const start = instellingen.startgewicht ?? 95;
+  const gewichten = punten.map((p) => p.kg);
+  const hoog = Math.max(start, ...gewichten) + 0.6;
+  const laag = Math.min(streefMin, ...gewichten) - 0.6;
+  const span = Math.max(0.1, hoog - laag);
+  const y = (w) => 10 + ((hoog - w) / span) * 80;
+  const x = (i) => 10 + (i * 280) / (punten.length - 1);
+
+  const lijn = punten.map((p, i) => `${x(i).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' ');
+  const laatste = punten[punten.length - 1];
+  const bandTop = y(streefMax);
+  const bandHoogte = Math.max(2, y(streefMin) - y(streefMax));
+
+  return `<div class="w-full bg-surface-container-lowest rounded-md p-gutter-md border border-outline-variant">
+    <svg viewBox="0 0 300 100" class="w-full h-28 overflow-visible" role="img" aria-label="Gewichtsgrafiek">
+      <rect x="0" y="${bandTop.toFixed(1)}" width="300" height="${bandHoogte.toFixed(1)}" class="fill-success-container opacity-30" rx="4"></rect>
+      <line x1="0" y1="${bandTop.toFixed(1)}" x2="300" y2="${bandTop.toFixed(1)}" stroke="#4AE176" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"></line>
+      <text x="4" y="${(bandTop + 12).toFixed(1)}" fill="#6BFF8F" font-size="9" font-family="Spline Sans Mono, monospace">Streef ${streefMin}–${streefMax} kg</text>
+      <polyline fill="none" stroke="#CCFF80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${lijn}"></polyline>
+      <circle cx="${x(punten.length - 1).toFixed(1)}" cy="${y(laatste.kg).toFixed(1)}" r="4.5" fill="#CCFF80" stroke="#101418" stroke-width="2"></circle>
+    </svg>
+  </div>`;
+}
+
+export function render(state) {
+  const doel = state.instellingen.stappendoel ?? 10000;
+  const stappenVandaag = state.vandaag?.stappen ?? null;
+  const stappenPct = stappenVandaag != null ? Math.min(100, Math.round((stappenVandaag / doel) * 100)) : 0;
+  const delta = formatDelta(state.gewichtDelta);
+  const streefMin = state.instellingen.streefMin ?? 85;
+  const streefMax = state.instellingen.streefMax ?? 90;
+  const voltooid = !!state.vandaag?.trainingVoltooid;
+
+  // Formulier: bewerk-datum of vandaag
+  const actieveDatum = bewerkDatum || state.vandaagISO;
+  const bron = state.dagen.find((d) => d.datum === actieveDatum);
+  const gewichtVeld = bron?.gewichtKg != null ? String(bron.gewichtKg).replace('.', ',') : '';
+  const stappenVeld = bron?.stappen != null ? String(bron.stappen) : '';
+  const inBewerking = !!bewerkDatum;
+
   return `
-    <!-- Hero KPI's: gewicht & stappen -->
     <section aria-label="Dagelijkse stand" class="grid grid-cols-2 gap-gutter-md items-stretch">
       <article class="h-full bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col justify-between gap-gutter-sm">
         <header class="flex items-center justify-between gap-gutter-xs">
@@ -11,10 +78,10 @@ export function render() {
           <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">monitor_weight</span>
         </header>
         <div class="flex flex-col gap-gutter-xs">
-          <p id="kpi-weight" class="font-display text-headline-lg-mobile text-on-surface tabular-nums">93,8 kg</p>
-          <div class="flex items-center gap-gutter-xs">
-            <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">-1,2 kg</span>
-            <span class="font-label text-label-sm text-outline tabular-nums">Doel 85–90</span>
+          <p class="font-display text-headline-lg-mobile text-on-surface tabular-nums">${formatGewicht(state.laatsteGewicht)}</p>
+          <div class="flex items-center gap-gutter-xs flex-wrap">
+            ${delta ? `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full ${delta.cls} font-mono text-mono-sm tabular-nums">${delta.tekst}</span>` : ''}
+            <span class="font-label text-label-sm text-outline tabular-nums">Doel ${streefMin}–${streefMax}</span>
           </div>
         </div>
       </article>
@@ -25,29 +92,28 @@ export function render() {
           <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">directions_walk</span>
         </header>
         <div class="flex flex-col gap-gutter-xs">
-          <p id="kpi-steps" class="font-display text-headline-lg-mobile text-on-surface tabular-nums">8.420</p>
+          <p class="font-display text-headline-lg-mobile text-on-surface tabular-nums">${stappenVandaag != null ? formatStappen(stappenVandaag) : '—'}</p>
           <div class="w-full h-2 bg-surface-container-lowest rounded-full overflow-hidden">
-            <div id="steps-progress-bar" class="h-full bg-primary rounded-full transition-all duration-surface-enter" style="width: 84%;"></div>
+            <div class="h-full bg-primary rounded-full transition-all duration-surface-enter" style="width: ${stappenPct}%;"></div>
           </div>
-          <span id="steps-goal-label" class="font-label text-label-sm text-outline tabular-nums">84% van 10.000</span>
+          <span class="font-label text-label-sm text-outline tabular-nums">${stappenPct}% van ${formatStappen(doel)}</span>
         </div>
       </article>
     </section>
 
-    <!-- Training van vandaag -->
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
       <header class="flex items-start justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-sm text-primary">Training van vandaag</span>
-          <h2 class="font-title text-title-md text-on-surface">Dag 4: Buikspieren &amp; Kettlebell</h2>
-          <p class="font-body text-body-md text-on-surface-variant">Mat + 12 kg kettlebell · 17 min</p>
+          <h2 class="font-title text-title-md text-on-surface">Dag ${state.cyclusDag}: Buikspieren &amp; Kettlebell</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Mat + 12 kg kettlebell · ± 17 min</p>
         </div>
-        <span id="workout-status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm shrink-0">Openstaand</span>
+        <span id="workout-status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm shrink-0 ${voltooid ? 'bg-success-container text-on-success-container' : 'bg-surface-container-high text-on-surface-variant'}">${voltooid ? 'Voltooid' : 'Openstaand'}</span>
       </header>
       <footer class="flex items-center gap-gutter-sm">
         <button id="btn-toggle-workout" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-primary-container active:scale-95 transition-colors duration-state-change rounded-md px-gutter-lg py-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
-          <span id="workout-btn-label" class="font-label text-label-lg">Training afvinken</span>
+          <span class="font-label text-label-lg">${voltooid ? 'Markeer als openstaand' : 'Training afvinken'}</span>
         </button>
         <a href="#training" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest rounded-md px-gutter-md py-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="font-label text-label-lg">Bekijken</span>
@@ -55,140 +121,148 @@ export function render() {
       </footer>
     </article>
 
-    <!-- Avondregistratie -->
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
       <header class="flex items-center justify-between gap-gutter-sm">
         <div>
           <h2 class="font-title text-title-md text-on-surface">Avondregistratie</h2>
-          <p class="font-body text-body-md text-on-surface-variant">Herinnering dagelijks om 20:00</p>
+          <p class="font-body text-body-md text-on-surface-variant">${inBewerking ? 'Je bewerkt een eerdere dag' : 'Herinnering dagelijks om 20:00'}</p>
         </div>
         <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">nights_stay</span>
       </header>
+
+      ${inBewerking ? `
+        <div class="flex items-center justify-between gap-gutter-sm bg-surface-container-high rounded-md px-gutter-md py-gutter-sm border border-outline-variant">
+          <span class="font-label text-label-sm text-on-surface">Bewerken: ${dagLabel(bewerkDatum, state.vandaagISO)}</span>
+          <div class="flex items-center gap-gutter-xs">
+            <button id="btn-delete-dag" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-error-container text-on-error-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete</span>Verwijderen
+            </button>
+            <button id="btn-cancel-edit" type="button" class="px-gutter-sm py-gutter-xs rounded-md bg-surface-container-highest text-on-surface font-label text-label-sm">Annuleer</button>
+          </div>
+        </div>` : ''}
+
       <form id="evening-checkin-form" class="flex flex-col gap-gutter-md">
         <div class="grid grid-cols-2 gap-gutter-md">
           <label class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-sm text-on-surface-variant">Stappen</span>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-gutter-md text-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">footprint</span>
-              <input id="input-steps" type="text" inputmode="numeric" value="8420" placeholder="10000" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md pl-10 pr-gutter-sm py-gutter-md font-mono text-mono-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
+              <input id="input-steps" type="text" inputmode="numeric" value="${stappenVeld}" placeholder="${doel}" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md pl-10 pr-gutter-sm py-gutter-md font-mono text-mono-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
             </div>
           </label>
           <label class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-sm text-on-surface-variant">Gewicht (kg)</span>
             <div class="relative flex items-center">
               <span class="material-symbols-outlined absolute left-gutter-md text-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">scale</span>
-              <input id="input-weight" type="text" inputmode="decimal" value="93,8" placeholder="93,8" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md pl-10 pr-gutter-sm py-gutter-md font-mono text-mono-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
+              <input id="input-weight" type="text" inputmode="decimal" value="${gewichtVeld}" placeholder="93,8" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md pl-10 pr-gutter-sm py-gutter-md font-mono text-mono-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
             </div>
           </label>
         </div>
         <footer class="flex items-center justify-between gap-gutter-md">
-          <span id="checkin-feedback" class="font-label text-label-sm text-success" hidden>Opgeslagen voor vandaag</span>
+          <span id="checkin-feedback" class="font-label text-label-sm text-success" hidden>Opgeslagen</span>
           <button id="btn-save-checkin" type="submit" class="ml-auto inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-primary-container active:scale-95 transition-colors duration-state-change rounded-md px-gutter-lg py-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-            <span class="font-label text-label-lg">Meting opslaan</span>
+            <span class="font-label text-label-lg">${inBewerking ? 'Wijziging opslaan' : 'Meting opslaan'}</span>
           </button>
         </footer>
       </form>
     </article>
 
-    <!-- Gewichtsverloop -->
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
       <header class="flex items-center justify-between gap-gutter-sm">
         <div>
           <h2 class="font-title text-title-md text-on-surface">Gewichtsverloop</h2>
-          <p class="font-body text-body-md text-on-surface-variant text-balance">Start 95,0 → 85–90 kg</p>
+          <p class="font-body text-body-md text-on-surface-variant text-balance">Start ${formatGewicht(state.instellingen.startgewicht)} → ${streefMin}–${streefMax} kg</p>
         </div>
       </header>
-      <div class="w-full bg-surface-container-lowest rounded-md p-gutter-md border border-outline-variant">
-        <svg viewBox="0 0 300 100" class="w-full h-28 overflow-visible" role="img" aria-label="Gewichtsgrafiek van 95,0 naar 93,8 kg">
-          <rect x="0" y="72" width="300" height="22" class="fill-success-container opacity-30" rx="4"></rect>
-          <line x1="0" y1="72" x2="300" y2="72" stroke="#4AE176" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"></line>
-          <text x="4" y="86" fill="#6BFF8F" font-size="9" font-family="Spline Sans Mono, monospace">Streef 85–90 kg</text>
-          <line x1="0" y1="20" x2="300" y2="20" stroke="#424750" stroke-width="1" stroke-dasharray="2 4"></line>
-          <line x1="0" y1="46" x2="300" y2="46" stroke="#424750" stroke-width="1" stroke-dasharray="2 4"></line>
-          <polyline fill="none" stroke="#CCFF80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="10,20 55,24 100,22 145,30 190,34 235,38 285,42"></polyline>
-          <circle cx="285" cy="42" r="4.5" fill="#CCFF80" stroke="#101418" stroke-width="2"></circle>
-          <text x="266" y="34" fill="#CCFF80" font-size="10" font-weight="600" font-family="Spline Sans Mono, monospace">93,8</text>
-        </svg>
-      </div>
+      ${weegGrafiek(state.reeksGewicht, state.instellingen)}
     </article>
 
-    <!-- Eerdere registraties -->
     <section aria-label="Eerdere registraties" class="flex flex-col gap-gutter-sm">
       <div class="flex items-center justify-between px-gutter-xs">
         <h2 class="font-title text-title-md text-on-surface">Eerdere registraties</h2>
-        <span class="font-label text-label-sm text-on-surface-variant">Tik om te wijzigen</span>
+        <span class="font-label text-label-sm text-on-surface-variant">Tik op potlood om te wijzigen</span>
       </div>
       <div class="flex flex-col gap-gutter-sm">
-        ${historyRow('Gisteren · 18 dec', '94,0 kg', '10.480 stappen', true, 'check_circle', 'text-success')}
-        ${historyRow('Woensdag · 17 dec', '94,3 kg', '9.150 stappen', false, 'check_circle', 'text-success')}
-        ${historyRow('Dinsdag · 16 dec', '94,6 kg', '11.210 stappen', false, 'bedtime', 'text-outline')}
+        ${geschiedenis(state, doel)}
       </div>
     </section>`;
 }
 
-function historyRow(dag, gewicht, stappen, stappenGoalGehaald, icon, iconColor) {
-  const stappenCls = stappenGoalGehaald ? 'text-success' : 'text-on-surface-variant';
-  return `
-    <div class="bg-surface-container-low rounded-lg px-gutter-lg py-gutter-md border border-outline-variant flex items-center justify-between gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-lg text-on-surface">${dag}</span>
-        <div class="flex items-center gap-gutter-md">
-          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${gewicht}</span>
-          <span class="font-mono text-mono-sm ${stappenCls} tabular-nums">${stappen}</span>
-        </div>
-      </div>
-      <div class="flex items-center gap-gutter-sm">
-        <span class="material-symbols-outlined ${iconColor} text-title-md" aria-hidden="true">${icon}</span>
-        <button type="button" aria-label="Registratie bewerken" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
-        </button>
-      </div>
+function geschiedenis(state, doel) {
+  const rijen = [...state.dagen].reverse().slice(0, 10);
+  if (rijen.length === 0) {
+    return `<div class="bg-surface-container-low rounded-lg px-gutter-lg py-gutter-lg border border-outline-variant text-center">
+      <p class="font-body text-body-md text-on-surface-variant">Nog geen registraties. Sla je eerste meting op.</p>
     </div>`;
+  }
+  return rijen.map((d) => {
+    const stappenGoed = d.stappen != null && d.stappen >= doel;
+    const trainingIcon = d.trainingVoltooid ? 'check_circle' : 'bedtime';
+    const trainingKleur = d.trainingVoltooid ? 'text-success' : 'text-outline';
+    return `
+      <div class="bg-surface-container-low rounded-lg px-gutter-lg py-gutter-md border border-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-on-surface">${dagLabel(d.datum, state.vandaagISO)}</span>
+          <div class="flex items-center gap-gutter-md">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${d.gewichtKg != null ? formatGewicht(d.gewichtKg) : '— kg'}</span>
+            <span class="font-mono text-mono-sm ${stappenGoed ? 'text-success' : 'text-on-surface-variant'} tabular-nums">${d.stappen != null ? formatStappen(d.stappen) + ' stappen' : '— stappen'}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined ${trainingKleur} text-title-md" aria-hidden="true" title="${d.trainingVoltooid ? 'Training voltooid' : 'Geen training'}">${trainingIcon}</span>
+          <button type="button" data-edit="${d.datum}" aria-label="Registratie bewerken" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
 }
 
-export function init(root) {
+export function init(root, { state, rerender }) {
   const form = root.querySelector('#evening-checkin-form');
   const inputSteps = root.querySelector('#input-steps');
   const inputWeight = root.querySelector('#input-weight');
-  const kpiSteps = root.querySelector('#kpi-steps');
-  const kpiWeight = root.querySelector('#kpi-weight');
-  const stepsBar = root.querySelector('#steps-progress-bar');
-  const stepsLabel = root.querySelector('#steps-goal-label');
   const feedback = root.querySelector('#checkin-feedback');
 
-  if (form) {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const rawSteps = parseInt((inputSteps.value || '').replace(/\D/g, ''), 10);
-      if (!isNaN(rawSteps)) {
-        kpiSteps.textContent = rawSteps.toLocaleString('nl-NL');
-        const pct = Math.min(100, Math.round((rawSteps / 10000) * 100));
-        stepsBar.style.width = pct + '%';
-        stepsLabel.textContent = pct + '% van 10.000';
-      }
-      const rawWeight = (inputWeight.value || '').trim();
-      if (rawWeight) kpiWeight.textContent = rawWeight.replace('.', ',') + ' kg';
-      feedback.hidden = false;
-      setTimeout(() => (feedback.hidden = true), 2500);
-    });
-  }
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const datum = bewerkDatum || state.vandaagISO;
+    const patch = {};
+    const g = parseGewicht(inputWeight.value);
+    const s = parseStappen(inputSteps.value);
+    if (g != null) patch.gewichtKg = g;
+    if (s != null) patch.stappen = s;
+    if (Object.keys(patch).length === 0) return;
+    await patchDag(datum, patch);
+    feedback.hidden = false;
+    bewerkDatum = null;
+    await rerender();
+  });
 
-  const btnWorkout = root.querySelector('#btn-toggle-workout');
-  const badge = root.querySelector('#workout-status-badge');
-  const label = root.querySelector('#workout-btn-label');
-  let done = false;
-  if (btnWorkout) {
-    btnWorkout.addEventListener('click', () => {
-      done = !done;
-      if (done) {
-        badge.textContent = 'Voltooid';
-        badge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0';
-        label.textContent = 'Training voltooid';
-      } else {
-        badge.textContent = 'Openstaand';
-        badge.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm shrink-0';
-        label.textContent = 'Training afvinken';
-      }
+  root.querySelector('#btn-toggle-workout')?.addEventListener('click', async () => {
+    const huidig = !!state.vandaag?.trainingVoltooid;
+    await patchDag(state.vandaagISO, { trainingVoltooid: !huidig });
+    await rerender();
+  });
+
+  root.querySelectorAll('[data-edit]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      bewerkDatum = btn.getAttribute('data-edit');
+      await rerender();
+      document.getElementById('input-weight')?.focus();
     });
-  }
+  });
+
+  root.querySelector('#btn-cancel-edit')?.addEventListener('click', async () => {
+    bewerkDatum = null;
+    await rerender();
+  });
+
+  root.querySelector('#btn-delete-dag')?.addEventListener('click', async () => {
+    if (!bewerkDatum) return;
+    if (!confirm('Deze registratie verwijderen?')) return;
+    await verwijderDag(bewerkDatum);
+    bewerkDatum = null;
+    await rerender();
+  });
 }

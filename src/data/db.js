@@ -1,0 +1,84 @@
+// IndexedDB-laag voor Jona Fit (via idb). Alles blijft lokaal op het toestel.
+import { openDB } from 'idb';
+
+const DB_NAME = 'jona-fit';
+const DB_VERSION = 1;
+
+export const STORES = {
+  DAGEN: 'dagregistraties', // key: datum (YYYY-MM-DD)
+  FOTOS: 'fotos', // key: id (auto) — gebruikt vanaf Fase 3
+  INSTELLINGEN: 'instellingen', // key: key
+};
+
+let dbPromise = null;
+
+function getDB() {
+  if (!dbPromise) {
+    dbPromise = openDB(DB_NAME, DB_VERSION, {
+      upgrade(db) {
+        if (!db.objectStoreNames.contains(STORES.DAGEN)) {
+          db.createObjectStore(STORES.DAGEN, { keyPath: 'datum' });
+        }
+        if (!db.objectStoreNames.contains(STORES.FOTOS)) {
+          db.createObjectStore(STORES.FOTOS, { keyPath: 'id', autoIncrement: true });
+        }
+        if (!db.objectStoreNames.contains(STORES.INSTELLINGEN)) {
+          db.createObjectStore(STORES.INSTELLINGEN, { keyPath: 'key' });
+        }
+      },
+    });
+  }
+  return dbPromise;
+}
+
+// --- Dagregistraties -------------------------------------------------------
+export async function getDag(datum) {
+  return (await getDB()).get(STORES.DAGEN, datum);
+}
+
+export async function getAlleDagen() {
+  const all = await (await getDB()).getAll(STORES.DAGEN);
+  // Oplopend op datum (oud → nieuw)
+  return all.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
+}
+
+// Voegt samen met bestaande registratie van die dag (merge) en schrijft weg.
+export async function patchDag(datum, patch) {
+  const db = await getDB();
+  const bestaand = (await db.get(STORES.DAGEN, datum)) || { datum, aangemaakt: datum };
+  const nieuw = { ...bestaand, ...patch, datum, gewijzigd: new Date().toISOString() };
+  await db.put(STORES.DAGEN, nieuw);
+  return nieuw;
+}
+
+export async function verwijderDag(datum) {
+  await (await getDB()).delete(STORES.DAGEN, datum);
+}
+
+// --- Instellingen ----------------------------------------------------------
+export async function getInstelling(key, standaard = undefined) {
+  const rec = await (await getDB()).get(STORES.INSTELLINGEN, key);
+  return rec ? rec.waarde : standaard;
+}
+
+export async function setInstelling(key, waarde) {
+  await (await getDB()).put(STORES.INSTELLINGEN, { key, waarde });
+  return waarde;
+}
+
+export async function getAlleInstellingen() {
+  const all = await (await getDB()).getAll(STORES.INSTELLINGEN);
+  const obj = {};
+  for (const { key, waarde } of all) obj[key] = waarde;
+  return obj;
+}
+
+// --- Beheer ----------------------------------------------------------------
+export async function wisAlles() {
+  const db = await getDB();
+  await Promise.all([
+    db.clear(STORES.DAGEN),
+    db.clear(STORES.FOTOS),
+    db.clear(STORES.INSTELLINGEN),
+  ]);
+}

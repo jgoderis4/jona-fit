@@ -5,11 +5,10 @@ import * as overzicht from './screens/overzicht.js';
 import * as training from './screens/training.js';
 import * as fotodagboek from './screens/fotodagboek.js';
 import * as instellingen from './screens/instellingen.js';
+import { laadAppStatus } from './data/model.js';
 
-// Service worker registreren (offline na eerste bezoek)
 registerSW({ immediate: true });
 
-// --- Schermenregister ------------------------------------------------------
 const SCREENS = {
   overzicht: { mod: overzicht, label: 'Overzicht', icon: 'dashboard' },
   training: { mod: training, label: 'Training', icon: 'fitness_center' },
@@ -18,20 +17,14 @@ const SCREENS = {
 };
 const DEFAULT_SCREEN = 'overzicht';
 
-// Tijdelijke placeholderdata voor de shell (Fase 0 — echte data volgt in Fase 1+)
-const APP_STATE = {
-  cyclusDag: 4,
-  cyclusLengte: 14,
-  streakDagen: 6,
-};
+let appState = null; // gevuld door laadAppStatus()
 
-// --- Shell render ----------------------------------------------------------
 function currentRoute() {
   const hash = window.location.hash.replace(/^#/, '');
   return SCREENS[hash] ? hash : DEFAULT_SCREEN;
 }
 
-function renderHeader() {
+function renderHeader(state) {
   return `
     <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md safe-top">
       <div class="flex items-center gap-gutter-md">
@@ -40,12 +33,12 @@ function renderHeader() {
         </div>
         <div>
           <h1 class="font-headline text-headline-md text-on-surface">Jona Fit</h1>
-          <p class="font-label text-label-sm text-on-surface-variant">Cyclus dag ${APP_STATE.cyclusDag} van ${APP_STATE.cyclusLengte}</p>
+          <p class="font-label text-label-sm text-on-surface-variant">Cyclus dag ${state.cyclusDag} van ${state.cyclusLengte}</p>
         </div>
       </div>
       <div class="inline-flex items-center gap-gutter-xs bg-surface-container px-gutter-md py-gutter-xs rounded-full border border-outline-variant">
         <span class="material-symbols-outlined text-label-lg text-primary" aria-hidden="true">local_fire_department</span>
-        <span class="font-mono text-mono-sm text-on-surface tabular-nums">${APP_STATE.streakDagen} dgn</span>
+        <span class="font-mono text-mono-sm text-on-surface tabular-nums">${state.streak} dgn</span>
       </div>
     </header>`;
 }
@@ -72,6 +65,12 @@ function renderNav(active) {
     </nav>`;
 }
 
+// Herlaadt de data en tekent het huidige scherm opnieuw.
+async function rerender() {
+  appState = await laadAppStatus();
+  render();
+}
+
 function render() {
   const route = currentRoute();
   const screen = SCREENS[route].mod;
@@ -79,24 +78,26 @@ function render() {
 
   app.innerHTML = `
     <div class="min-h-screen flex flex-col max-w-md mx-auto bg-surface relative pb-28">
-      ${renderHeader()}
+      ${renderHeader(appState)}
       <main id="screen" class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
-        ${screen.render(APP_STATE)}
+        ${screen.render(appState)}
       </main>
       ${renderNav(route)}
     </div>`;
 
-  // Scherm-specifieke interacties koppelen
   if (typeof screen.init === 'function') {
-    screen.init(document.getElementById('screen'), APP_STATE);
+    screen.init(document.getElementById('screen'), { state: appState, rerender });
   }
 
-  // Terug naar boven bij schermwissel
   window.scrollTo(0, 0);
   document.title = `Jona Fit — ${SCREENS[route].label}`;
 }
 
 window.addEventListener('hashchange', render);
-window.addEventListener('DOMContentLoaded', render);
-// Fallback als DOMContentLoaded al gepasseerd is (module laadt async)
-if (document.readyState !== 'loading') render();
+
+async function boot() {
+  appState = await laadAppStatus();
+  render();
+}
+
+boot();

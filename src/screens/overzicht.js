@@ -4,6 +4,7 @@ import {
   parseGewicht, parseStappen,
 } from '../data/model.js';
 import { patchDag, verwijderDag } from '../data/db.js';
+import { sessieVoorDag } from '../data/trainingen.js';
 
 // Welke dag wordt in het formulier bewerkt (null = vandaag).
 let bewerkDatum = null;
@@ -62,6 +63,7 @@ export function render(state) {
   const streefMin = state.instellingen.streefMin ?? 85;
   const streefMax = state.instellingen.streefMax ?? 90;
   const voltooid = !!state.vandaag?.trainingVoltooid;
+  const sessieVandaag = sessieVoorDag(state.cyclusDag);
 
   // Formulier: bewerk-datum of vandaag
   const actieveDatum = bewerkDatum || state.vandaagISO;
@@ -105,8 +107,8 @@ export function render(state) {
       <header class="flex items-start justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-sm text-primary">Training van vandaag</span>
-          <h2 class="font-title text-title-md text-on-surface">Dag ${state.cyclusDag}: Buikspieren &amp; Kettlebell</h2>
-          <p class="font-body text-body-md text-on-surface-variant">Mat + 12 kg kettlebell · ± 17 min</p>
+          <h2 class="font-title text-title-md text-on-surface">Dag ${state.cyclusDag}: ${sessieVandaag.titel}</h2>
+          <p class="font-body text-body-md text-on-surface-variant">${sessieVandaag.materiaal.join(' · ')} · ± ${sessieVandaag.duurMin} min</p>
         </div>
         <span id="workout-status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm shrink-0 ${voltooid ? 'bg-success-container text-on-success-container' : 'bg-surface-container-high text-on-surface-variant'}">${voltooid ? 'Voltooid' : 'Openstaand'}</span>
       </header>

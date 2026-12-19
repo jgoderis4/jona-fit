@@ -45,9 +45,10 @@ design-reference/       Originele Stitch-mockups + design system
 
 - **Fase 0 — projectopzet: klaar.** PWA-shell, 4 schermen, design system, lokale fonts, offline service worker, iconen.
 - **Fase 1 — data-laag + dagelijkse registratie: klaar.** Echte opslag in IndexedDB (`src/data/`): gewicht/stappen opslaan, bewerken, verwijderen; KPI's, gewichtsdelta, stappen-%, dynamische grafiek, training afvinken + streak, cyclusdag, stappendoel en "data wissen".
-- **Training:** inline automatisch spelende demo-animatie per oefening + "Volledige video"-knop.
+- **Fase 2 — trainingsinhoud: klaar.** 14-daagse cyclus als data (`src/data/trainingen.js`): kettlebell-bovenlichaam + military-calisthenics-buikspieren. Training-scherm toont de sessie van vandaag met spierlabels, stille demo, reps (normaal/licht), rondes afvinken + afronden (persistent, telt mee voor streak). Inhoudsvoorstel staat in [TRAINING-PLAN.md](./TRAINING-PLAN.md).
+- **Demo per oefening:** stille animatie (offline) die de beweging toont; kaart ondersteunt ook een ingesloten gedempte video (`videoId`) als die er is, anders de animatie. Internet is altijd beschikbaar (5G), dus inline video mag.
 
-Volgende: **Fase 2 — trainingsinhoud** (14-daagse cyclus als data, sessie van vandaag, rondes/afronden persistent). Zie de roadmap in [PRD.md](./PRD.md).
+Volgende: **Fase 3 — Fotodagboek** (foto's als blobs in IndexedDB, vergelijken, verwijderen). Zie de roadmap in [PRD.md](./PRD.md).
 
 ### Data-laag (Fase 1)
 

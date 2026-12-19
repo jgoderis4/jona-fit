@@ -1,20 +1,62 @@
 // Training — Fase 0: statische shell met demo-timer, rondes en lichtere variant.
 // Fase 2 vervangt de inhoud door de sessie van vandaag uit trainingen.json.
 
-function exerciseCard({ titel, repsNormaal, repsLicht, techniek, videoUrl, rondes = 3 }) {
+// Inline demo-animatie die automatisch loopt (SVG/SMIL) — speelt zonder klikken, werkt offline.
+// Stand-in voor de echte demo-clip; wordt later per oefening vervangen.
+function demoAnimation(variant) {
+  if (variant === 'row') {
+    // Kettlebell row: bel beweegt op en neer langs het lichaam.
+    return `
+      <svg viewBox="0 0 220 120" class="w-full h-full" role="img" aria-label="Demo-animatie: kettlebell row">
+        <line x1="20" y1="100" x2="200" y2="100" stroke="#424750" stroke-width="2"></line>
+        <circle cx="70" cy="55" r="9" fill="none" stroke="#CCFF80" stroke-width="3"></circle>
+        <line x1="70" y1="64" x2="110" y2="86" stroke="#CCFF80" stroke-width="3" stroke-linecap="round"></line>
+        <g>
+          <line x1="110" y1="86" x2="150" y2="70" stroke="#CCFF80" stroke-width="3" stroke-linecap="round"></line>
+          <circle cx="150" cy="72" r="7" fill="#A3E635">
+            <animate attributeName="cy" values="92;60;92" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" keyTimes="0;0.5;1"></animate>
+          </circle>
+          <line x1="150" y1="72" x2="150" y2="92" stroke="#CCFF80" stroke-width="3" stroke-linecap="round">
+            <animate attributeName="y1" values="92;60;92" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" keyTimes="0;0.5;1"></animate>
+          </line>
+        </g>
+      </svg>`;
+  }
+  // Core / leg raises: benen komen omhoog en zakken gecontroleerd.
+  return `
+    <svg viewBox="0 0 220 120" class="w-full h-full" role="img" aria-label="Demo-animatie: leg raises">
+      <line x1="20" y1="92" x2="200" y2="92" stroke="#424750" stroke-width="2"></line>
+      <circle cx="46" cy="82" r="9" fill="none" stroke="#CCFF80" stroke-width="3"></circle>
+      <line x1="55" y1="84" x2="120" y2="84" stroke="#CCFF80" stroke-width="3" stroke-linecap="round"></line>
+      <g>
+        <line x1="120" y1="84" x2="185" y2="84" stroke="#CCFF80" stroke-width="3" stroke-linecap="round"></line>
+        <animateTransform attributeName="transform" type="rotate" values="0 120 84; -72 120 84; 0 120 84" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" keyTimes="0;0.5;1"></animateTransform>
+      </g>
+    </svg>`;
+}
+
+function exerciseCard({ titel, repsNormaal, repsLicht, techniek, videoUrl, demo = 'core', rondes = 3 }) {
   const ronden = Array.from({ length: rondes }, (_, i) => `
     <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">${i + 1}</button>`).join('');
   return `
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+      <!-- Inline demo: speelt automatisch, gedempt, in loop -->
+      <div class="relative w-full aspect-video rounded-md overflow-hidden bg-surface-container-lowest border border-outline-variant">
+        ${demoAnimation(demo)}
+        <span class="absolute left-gutter-sm top-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-scrim/70 text-on-surface font-label text-label-sm">
+          <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">autoplay</span>
+          Demo speelt automatisch
+        </span>
+        <a href="${videoUrl}" target="_blank" rel="noopener noreferrer" class="absolute right-gutter-sm bottom-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-surface-container-high/90 border border-outline-variant text-on-surface hover:bg-surface-container-highest">
+          <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">play_circle</span>
+          <span class="font-label text-label-sm">Volledige video</span>
+        </a>
+      </div>
       <header class="flex items-start justify-between gap-gutter-sm">
         <div>
           <h3 class="font-title text-title-md text-on-surface">${titel}</h3>
           <p class="font-mono text-mono-sm text-primary tabular-nums" data-rep-target data-normal="${repsNormaal}" data-light="${repsLicht}">${repsNormaal}</p>
         </div>
-        <a href="${videoUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface hover:bg-surface-container-highest">
-          <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">play_circle</span>
-          <span class="font-label text-label-sm">Video</span>
-        </a>
       </header>
       <p class="font-body text-body-md text-on-surface-variant">${techniek}</p>
       <div class="flex items-center gap-gutter-sm">
@@ -109,6 +151,7 @@ export function render() {
         repsLicht: '3 × 8 per arm (8 kg)',
         techniek: 'Rechte rug, trek de kettlebell naar je heup en knijp het schouderblad kort samen.',
         videoUrl: 'https://www.youtube.com/results?search_query=single+arm+kettlebell+row+form',
+        demo: 'row',
       })}
     </section>
 

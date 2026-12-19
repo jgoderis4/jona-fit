@@ -55,6 +55,11 @@ export async function verwijderDag(datum) {
   await (await getDB()).delete(STORES.DAGEN, datum);
 }
 
+// Schrijft een volledige dagregistratie weg zoals-is (voor back-up import).
+export async function putDagRuw(dag) {
+  await (await getDB()).put(STORES.DAGEN, dag);
+}
+
 // --- Foto's ----------------------------------------------------------------
 export async function voegFotoToe(foto) {
   const db = await getDB();

@@ -50,7 +50,9 @@ design-reference/       Originele Stitch-mockups + design system
 
 - **Fase 3 — Fotodagboek: klaar.** Foto's maken/kiezen → als blob in IndexedDB met datum + daggewicht + label; archief met miniaturen; naast elkaar vergelijken (oudste vs. nieuwste of eigen selectie) met gewichtsdelta; selecteren en verwijderen.
 
-Volgende: **Fase 4 — Instellingen, back-up & herinneringen** (.ics-generatie, export/import inclusief foto's, profiel bewerken). Zie de roadmap in [PRD.md](./PRD.md).
+- **Fase 4 — Instellingen, back-up & herinneringen: klaar.** Profiel bewerken (persistent), stappendoel, **.ics-generatie** (dagelijks 20:00 + maandelijkse fotoherinnering, `src/data/backup.js`), **back-up export/import** inclusief foto's (JSON met base64), lokale gegevens wissen.
+
+Volgende: **Fase 5 — PWA-polish & hosting** (installeren op iPhone/iPad via HTTPS, laatste checks). Zie de roadmap in [PRD.md](./PRD.md).
 
 ### Data-laag (Fase 1)
 

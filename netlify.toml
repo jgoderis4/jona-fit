@@ -1,0 +1,10 @@
+# Netlify-configuratie voor Jona Fit (Vite PWA).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# SPA-fallback: alle routes naar index.html (de app regelt routing zelf).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

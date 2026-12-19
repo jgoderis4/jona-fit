@@ -1,0 +1,424 @@
+<!DOCTYPE html><html lang="nl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Jona Fit — Training</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#CCFF80',
+        'on-primary': '#213600',
+        'primary-container': '#A3E635',
+        'on-primary-container': '#416400',
+        'secondary': '#AED278',
+        'on-secondary': '#213600',
+        'secondary-container': '#355102',
+        'on-secondary-container': '#A1C46B',
+        'tertiary': '#FEE7FF',
+        'on-tertiary': '#462153',
+        'tertiary-container': '#F3C1FF',
+        'on-tertiary-container': '#734B80',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#101418',
+        'on-background': '#E1E2E9',
+        'surface': '#101418',
+        'surface-dim': '#101418',
+        'surface-bright': '#36393F',
+        'surface-container-lowest': '#0B0E13',
+        'surface-container-low': '#191C21',
+        'surface-container': '#1D2025',
+        'surface-container-high': '#272A2F',
+        'surface-container-highest': '#32353A',
+        'on-surface': '#E1E2E9',
+        'surface-variant': '#424750',
+        'on-surface-variant': '#C2C6D2',
+        'outline': '#8C919C',
+        'outline-variant': '#424750',
+        'inverse-surface': '#E1E2E9',
+        'inverse-on-surface': '#2E3036',
+        'inverse-primary': '#446900',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'warning': '#FFB95F',
+        'on-warning': '#472A00',
+        'warning-container': '#653E00',
+        'on-warning-container': '#FFDDB8',
+        'success': '#4AE176',
+        'on-success': '#003915',
+        'success-container': '#005321',
+        'on-success-container': '#6BFF8F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-surface relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header (exact shell parity) -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
+        </div>
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Jona Fit</h1>
+          <p class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Cyclus dag 4 van 14</p>
+        </div>
+      </div>
+      <div class="inline-flex items-center gap-gutter-xs bg-surface-container px-gutter-md py-gutter-xs rounded-full border border-outline-variant">
+        <span class="material-symbols-outlined text-label-lg text-primary" aria-hidden="true">local_fire_department</span>
+        <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">6 dgn</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Workout Header & Lighter Option -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Training dag 4 · 17 min</span>
+            <h2 class="font-headline text-headline-lg-mobile text-on-surface text-balance" data-design-text-token="headline-lg-mobile">Buikspieren &amp; Bovenlichaam</h2>
+            <p id="equipment-summary" class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Mat · Kettlebell 12 kg · Dumbbell 8 kg</p>
+          </div>
+        </header>
+
+        <!-- Timer Strip -->
+        <div class="bg-surface-container-lowest rounded-md p-gutter-md border border-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sessietimer</span>
+            <span id="workout-timer" class="font-mono text-display-lg-mobile text-primary tabular-nums" data-design-text-token="display-lg-mobile">17:00</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="btn-timer-toggle" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs h-10 bg-primary text-on-primary hover:bg-primary-container active:scale-95 transition-colors duration-state-change rounded-md px-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span id="timer-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+              <span id="timer-label" class="font-label text-label-lg" data-design-text-token="label-lg">Start</span>
+            </button>
+            <button id="btn-timer-reset" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Timer resetten" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">replay</span>
+            </button>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-between gap-gutter-sm">
+          <button id="btn-lighter-mode" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" aria-pressed="false" class="flex-1 inline-flex items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest rounded-md px-gutter-md py-gutter-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">tune</span>
+            <span id="lighter-label" class="font-label text-label-lg" data-design-text-token="label-lg">Lichtere training kiezen</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Block 1: Opwarming -->
+      <section aria-label="Opwarming" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">1. Opwarming</h2>
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2 min</span>
+        </div>
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Schoudercirkels &amp; Cat-Cow</h3>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Maak bovenrug en schouders rustig warm op de mat.</p>
+          </div>
+          <button type="button" data-round-btn aria-pressed="false" aria-label="Opwarming afvinken" class="w-10 h-10 rounded-full border border-outline-variant bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- Block 2: Buikspieren (Mat) -->
+      <section aria-label="Buikspieren" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">2. Buikspieren (3 rondes)</h2>
+          <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">7 min</span>
+        </div>
+
+        <!-- Exercise 1: Beenheffen -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Beenheffen &amp; Flutter kicks</h3>
+              <p class="font-mono text-mono-sm text-primary tabular-nums" data-rep-target data-normal="3 × 12 + 20 sec" data-light="3 × 8 + 15 sec" data-design-text-token="mono-sm">3 × 12 + 20 sec</p>
+            </div>
+            <a href="https://www.youtube.com/results?search_query=lying+leg+raises+flutter+kicks+form" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface hover:bg-surface-container-highest">
+              <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">play_circle</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Video</span>
+            </a>
+          </header>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Druk de onderrug actief in de mat en laat de benen gecontroleerd zakken zonder de grond te raken.</p>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-label text-label-sm text-outline" data-design-text-token="label-sm">Rondes:</span>
+            <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">1</button>
+            <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">2</button>
+            <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">3</button>
+          </div>
+        </article>
+
+        <!-- Exercise 2: Bicycle Crunches & V-ups -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bicycle crunches &amp; Plank</h3>
+              <p class="font-mono text-mono-sm text-primary tabular-nums" data-rep-target data-normal="3 × 16 + 35 sec" data-light="3 × 12 + 25 sec" data-design-text-token="mono-sm">3 × 16 + 35 sec</p>
+            </div>
+            <a href="https://www.youtube.com/results?search_query=bicycle+crunches+plank+technique" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface hover:bg-surface-container-highest">
+              <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">play_circle</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Video</span>
+            </a>
+          </header>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Draai vanuit de borstkas naar de knie zonder aan je nek te trekken. Sluit af met een strakke plank.</p>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-label text-label-sm text-outline" data-design-text-token="label-sm">Rondes:</span>
+            <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">1</button>
+            <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">2</button>
+            <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">3</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Block 3: Bovenlichaam (Kettlebell & Dumbbell) -->
+      <section aria-label="Bovenlichaam" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">3. Bovenlichaam (3 rondes)</h2>
+          <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">6 min</span>
+        </div>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Kettlebell Gorilla Row</h3>
+              <p class="font-mono text-mono-sm text-primary tabular-nums" data-rep-target data-normal="3 × 10 per arm (12 kg)" data-light="3 × 8 per arm (8 kg)" data-design-text-token="mono-sm">3 × 10 per arm (12 kg)</p>
+            </div>
+            <a href="https://www.youtube.com/results?search_query=single+arm+kettlebell+row+form" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-surface-container-high border border-outline-variant text-on-surface hover:bg-surface-container-highest">
+              <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">play_circle</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Video</span>
+            </a>
+          </header>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Rechte rug, trek de kettlebell naar je heup en knijp het schouderblad kort samen.</p>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-label text-label-sm text-outline" data-design-text-token="label-sm">Rondes:</span>
+            <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">1</button>
+            <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">2</button>
+            <button type="button" data-round-btn aria-pressed="false" class="px-gutter-md py-1 rounded-full border border-outline-variant bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">3</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Block 4: Rustige afsluiting & Afronden -->
+      <section aria-label="Afsluiting" class="flex flex-col gap-gutter-md">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low rounded-lg p-gutter-lg border border-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">4. Rustige afsluiting (2 min)</h3>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Cobra stretch voor de buikspieren en rustige neusademhaling.</p>
+          </div>
+        </article>
+
+        <button id="btn-finish-workout" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-primary-container active:scale-95 transition-colors duration-state-change rounded-md px-gutter-lg py-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+          <span id="finish-workout-label" class="font-label text-label-lg" data-design-text-token="label-lg">Training afronden</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom Tab Navigation (exact shell parity) -->
+    <nav aria-label="Hoofdnavigatie" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-surface-container-low border-t border-outline-variant px-gutter-sm pt-gutter-sm pb-gutter-lg">
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" role="tablist" aria-label="App-schermen" class="grid grid-cols-4 gap-gutter-xs">
+        <a href="#overzicht" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Overzicht</span>
+        </a>
+        <a href="#training" role="tab" aria-selected="true" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md bg-surface-container-high text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">fitness_center</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Training</span>
+        </a>
+        <a href="#fotodagboek" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Fotodagboek</span>
+        </a>
+        <a href="#instellingen" role="tab" aria-selected="false" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Instellingen</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      let seconds = 17 * 60;
+      let timerId = null;
+      const timerEl = document.getElementById('workout-timer');
+      const btnToggle = document.getElementById('btn-timer-toggle');
+      const timerIcon = document.getElementById('timer-icon');
+      const timerLabel = document.getElementById('timer-label');
+      const btnReset = document.getElementById('btn-timer-reset');
+
+      function renderTimer() {
+        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        timerEl.textContent = m + ':' + s;
+      }
+
+      if (btnToggle) {
+        btnToggle.addEventListener('click', function () {
+          if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+            timerIcon.textContent = 'play_arrow';
+            timerLabel.textContent = 'Hervat';
+          } else {
+            timerIcon.textContent = 'pause';
+            timerLabel.textContent = 'Pauze';
+            timerId = setInterval(function () {
+              if (seconds > 0) {
+                seconds -= 1;
+                renderTimer();
+              } else {
+                clearInterval(timerId);
+                timerId = null;
+              }
+            }, 1000);
+          }
+        });
+      }
+
+      if (btnReset) {
+        btnReset.addEventListener('click', function () {
+          if (timerId) { clearInterval(timerId); timerId = null; }
+          seconds = 17 * 60;
+          renderTimer();
+          timerIcon.textContent = 'play_arrow';
+          timerLabel.textContent = 'Start';
+        });
+      }
+
+      document.querySelectorAll('[data-round-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const active = btn.getAttribute('aria-pressed') === 'true';
+          btn.setAttribute('aria-pressed', String(!active));
+          if (!active) {
+            btn.classList.remove('bg-surface-container-high', 'text-on-surface-variant', 'border-outline-variant');
+            btn.classList.add('bg-primary', 'text-on-primary', 'border-primary');
+          } else {
+            btn.classList.add('bg-surface-container-high', 'text-on-surface-variant', 'border-outline-variant');
+            btn.classList.remove('bg-primary', 'text-on-primary', 'border-primary');
+          }
+        });
+      });
+
+      const btnLighter = document.getElementById('btn-lighter-mode');
+      const lighterLabel = document.getElementById('lighter-label');
+      const equipSummary = document.getElementById('equipment-summary');
+      if (btnLighter) {
+        btnLighter.addEventListener('click', function () {
+          const isLight = btnLighter.getAttribute('aria-pressed') === 'true';
+          const next = !isLight;
+          btnLighter.setAttribute('aria-pressed', String(next));
+          lighterLabel.textContent = next ? 'Lichtere variant actief' : 'Lichtere training kiezen';
+          equipSummary.textContent = next
+            ? 'Mat · Dumbbell 8 kg (lichter tempo)'
+            : 'Mat · Kettlebell 12 kg · Dumbbell 8 kg';
+          document.querySelectorAll('[data-rep-target]').forEach(function (el) {
+            el.textContent = next ? el.getAttribute('data-light') : el.getAttribute('data-normal');
+          });
+        });
+      }
+
+      const btnFinish = document.getElementById('btn-finish-workout');
+      const finishLabel = document.getElementById('finish-workout-label');
+      if (btnFinish) {
+        btnFinish.addEventListener('click', function () {
+          finishLabel.textContent = 'Training afgerond';
+          btnFinish.classList.remove('bg-primary', 'text-on-primary');
+          btnFinish.classList.add('bg-success-container', 'text-on-success-container');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -6,6 +6,30 @@ import { patchDag } from '../data/db.js';
 // Ephemeer binnen de sessie (resetten bij afronden/herladen is prima).
 let licht = false;
 
+// YouTube IFrame-API één keer laden (internet is beschikbaar).
+function ensureYT() {
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+  if (!window.__ytReady) {
+    window.__ytReady = new Promise((resolve) => {
+      const vorige = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (vorige) vorige(); resolve(window.YT); };
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(s);
+    });
+  }
+  return window.__ytReady;
+}
+
+function valTerugNaarAnimatie(domId, demo) {
+  const node = document.getElementById(domId);
+  if (!node) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'w-full h-full';
+  wrap.innerHTML = demoAnimation(demo);
+  node.replaceWith(wrap);
+}
+
 // --- Stille demo-animaties (tonen de beweging, geen geluid) ----------------
 function demoAnimation(variant) {
   if (variant === 'row') {
@@ -62,11 +86,13 @@ function demoAnimation(variant) {
   </svg>`;
 }
 
-function demoVlak(oef) {
-  const youtube = `https://www.youtube.com/results?search_query=${encodeURIComponent(oef.videoQuery || oef.naam)}`;
-  // Met videoId: ingesloten gedempte loop-video; anders de stille animatie.
+function demoVlak(oef, domId) {
+  const youtube = oef.videoId
+    ? `https://www.youtube.com/watch?v=${oef.videoId}`
+    : `https://www.youtube.com/results?search_query=${encodeURIComponent(oef.videoQuery || oef.naam)}`;
+  // Met videoId: YouTube IFrame-API-speler (gedempt, loop); bij embed-fout → terug naar animatie.
   const media = oef.videoId
-    ? `<iframe class="w-full h-full" data-video-src="https://www.youtube-nocookie.com/embed/${oef.videoId}?autoplay=1&mute=1&loop=1&playlist=${oef.videoId}&controls=0&playsinline=1&modestbranding=1&rel=0" title="Demo ${oef.naam}" frameborder="0" allow="autoplay; encrypted-media" loading="lazy"></iframe>`
+    ? `<div id="${domId}" data-yt="${oef.videoId}" data-demo="${oef.demo}" class="w-full h-full"></div>`
     : demoAnimation(oef.demo);
   return `
     <div class="relative w-full aspect-video rounded-md overflow-hidden bg-surface-container-lowest border border-outline-variant">
@@ -92,13 +118,13 @@ function rondeKnoppen(ref, rondes, afgevinkt) {
   }).join('');
 }
 
-function oefeningKaart(ref, rondes, afgevinkt) {
+function oefeningKaart(ref, rondes, afgevinkt, domId) {
   const oef = OEFENINGEN[ref];
   if (!oef) return '';
   const reps = licht ? oef.repsLicht : oef.repsNormaal;
   return `
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
-      ${demoVlak(oef)}
+      ${demoVlak(oef, domId)}
       <div>
         <h3 class="font-title text-title-md text-on-surface">${oef.naam}</h3>
         <p class="font-mono text-mono-sm text-primary tabular-nums" data-rep-target data-normal="${oef.repsNormaal}" data-light="${oef.repsLicht}">${reps}</p>
@@ -123,7 +149,7 @@ export function render(state) {
         <h2 class="font-title text-title-md text-on-surface">${idx + 2}. ${b.titel}${b.rondes > 1 ? ` (${b.rondes} rondes)` : ''}</h2>
         <span class="font-mono text-mono-sm text-primary tabular-nums">${b.duurLabel}</span>
       </div>
-      ${b.refs.map((ref) => oefeningKaart(ref, b.rondes, afgevinkt)).join('')}
+      ${b.refs.map((ref, ri) => oefeningKaart(ref, b.rondes, afgevinkt, `ytp-${idx}-${ri}`)).join('')}
     </section>`).join('');
 
   return `
@@ -261,19 +287,30 @@ export function init(root, { state, rerender }) {
     await rerender();
   });
 
-  // Lazy-load ingesloten video's wanneer ze in beeld komen
-  const iframes = root.querySelectorAll('iframe[data-video-src]');
-  if (iframes.length && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries, obs) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          const f = e.target;
-          f.src = f.getAttribute('data-video-src');
-          f.removeAttribute('data-video-src');
-          obs.unobserve(f);
+  // Echte demo-video's: YouTube-speler met automatische terugval naar animatie.
+  const jobs = [...root.querySelectorAll('[data-yt]')].map((el) => ({
+    id: el.id, vid: el.getAttribute('data-yt'), demo: el.getAttribute('data-demo'),
+  }));
+  if (jobs.length) {
+    ensureYT().then((YT) => {
+      jobs.forEach(({ id, vid, demo }) => {
+        if (!document.getElementById(id)) return;
+        try {
+          new YT.Player(id, {
+            width: '100%', height: '100%', videoId: vid,
+            playerVars: {
+              autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: vid,
+              playsinline: 1, modestbranding: 1, rel: 0, fs: 0, disablekb: 1, iv_load_policy: 3,
+            },
+            events: {
+              onReady: (e) => { try { e.target.mute(); e.target.playVideo(); } catch (_) { /* noop */ } },
+              onError: () => valTerugNaarAnimatie(id, demo),
+            },
+          });
+        } catch (_) {
+          valTerugNaarAnimatie(id, demo);
         }
       });
-    }, { rootMargin: '200px' });
-    iframes.forEach((f) => io.observe(f));
+    }).catch(() => jobs.forEach(({ id, demo }) => valTerugNaarAnimatie(id, demo)));
   }
 }

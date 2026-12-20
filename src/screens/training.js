@@ -1,11 +1,11 @@
 // Training — Fase 2: toont de sessie van vandaag uit de 14-daagse cyclus.
 // Rondes afvinken en afronden worden opgeslagen in IndexedDB.
-import { sessieMetOverride, OEFENINGEN, categorieVan, sessieFocus } from '../data/trainingen.js';
+import { sessieMetOverride, OEFENINGEN, categorieVan, sessieFocus, INTENSITEITEN, INTENSITEIT_LABEL } from '../data/trainingen.js';
 import { patchDag } from '../data/db.js';
 import { spierMapSvg } from '../data/spieren.js';
 
-// Ephemeer binnen de sessie (resetten bij afronden/herladen is prima).
-let licht = false;
+// Ephemeer binnen de sessie (resetten bij herladen is prima): 'licht' | 'normaal' | 'zwaar'.
+let intensiteit = 'normaal';
 
 // YouTube IFrame-API één keer laden (internet is beschikbaar).
 function ensureYT() {
@@ -126,7 +126,7 @@ function rondeKnoppen(key, rondes, afgevinkt) {
 
 function oefeningKaart(oef, key, rondes, afgevinkt, domId, eigen = false) {
   if (!oef) return '';
-  const reps = (licht ? oef.repsLicht : oef.repsNormaal) || '';
+  const reps = (intensiteit === 'licht' ? oef.repsLicht : oef.repsNormaal) || '';
   return `
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
       ${demoVlak(oef, domId)}
@@ -146,9 +146,15 @@ function oefeningKaart(oef, key, rondes, afgevinkt, domId, eigen = false) {
     </article>`;
 }
 
+function intensiteitKnop(waarde) {
+  const actief = intensiteit === waarde;
+  const cls = actief ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface';
+  return `<button type="button" data-intensiteit="${waarde}" aria-pressed="${actief}" class="py-gutter-sm rounded-[6px] font-label text-label-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${cls}">${INTENSITEIT_LABEL[waarde]}</button>`;
+}
+
 export function render(state) {
   const override = state.instellingen.dagoverrides?.[state.vandaagISO];
-  const sessie = sessieMetOverride(state.cyclusDag, override);
+  const sessie = sessieMetOverride(state.cyclusDag, override, intensiteit);
   const afgevinkt = new Set(state.vandaag?.rondesAfgevinkt || []);
   const voltooid = !!state.vandaag?.trainingVoltooid;
   const isHerstel = sessie.type === 'herstel';
@@ -201,11 +207,14 @@ export function render(state) {
           </button>
         </div>
       </div>
-      ${isHerstel ? '' : `<footer class="flex items-center justify-between gap-gutter-sm">
-        <button id="btn-lighter-mode" type="button" aria-pressed="${licht}" class="flex-1 inline-flex items-center justify-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest rounded-md px-gutter-md py-gutter-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-title-md text-warning" aria-hidden="true">tune</span>
-          <span id="lighter-label" class="font-label text-label-lg">${licht ? 'Lichtere variant actief' : 'Lichtere training kiezen'}</span>
-        </button>
+      ${isHerstel ? '' : `<footer class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center gap-gutter-xs px-gutter-xs">
+          <span class="material-symbols-outlined text-body-lg text-warning" aria-hidden="true">tune</span>
+          <span class="font-label text-label-sm text-on-surface-variant">Intensiteit — pas oefeningen, rondes en duur aan</span>
+        </div>
+        <div role="group" aria-label="Intensiteit" class="grid grid-cols-3 gap-gutter-xs bg-surface-container-high rounded-md p-1 border border-outline-variant">
+          ${INTENSITEITEN.map(intensiteitKnop).join('')}
+        </div>
       </footer>`}
     </article>
 
@@ -255,7 +264,7 @@ export function render(state) {
 }
 
 export function init(root, { state, rerender }) {
-  const sessie = sessieMetOverride(state.cyclusDag, state.instellingen.dagoverrides?.[state.vandaagISO]);
+  const sessie = sessieMetOverride(state.cyclusDag, state.instellingen.dagoverrides?.[state.vandaagISO], intensiteit);
   const datum = state.vandaagISO;
   const afgevinkt = new Set(state.vandaag?.rondesAfgevinkt || []);
 
@@ -360,14 +369,13 @@ export function init(root, { state, rerender }) {
     });
   });
 
-  // Lichtere variant — alleen reps + label aanpassen, geen rerender
-  const btnLighter = root.querySelector('#btn-lighter-mode');
-  btnLighter?.addEventListener('click', () => {
-    licht = !licht;
-    btnLighter.setAttribute('aria-pressed', String(licht));
-    root.querySelector('#lighter-label').textContent = licht ? 'Lichtere variant actief' : 'Lichtere training kiezen';
-    root.querySelectorAll('[data-rep-target]').forEach((el) => {
-      el.textContent = licht ? el.getAttribute('data-light') : el.getAttribute('data-normal');
+  // Intensiteit wisselen — hergenereert de sessie (oefeningen/rondes/duur) en tekent opnieuw.
+  root.querySelectorAll('[data-intensiteit]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const v = btn.getAttribute('data-intensiteit');
+      if (v === intensiteit) return;
+      intensiteit = v;
+      await rerender();
     });
   });
 

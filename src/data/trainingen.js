@@ -301,27 +301,40 @@ const FOCUS_INFO = {
   boven: { titel: 'Kettlebell', blokTitel: 'Kettlebell', materiaal: ['Kettlebell 12 kg', 'Dumbbell', 'Mat'], duurMin: 18 },
 };
 
-// Genereert een losse focus-sessie: 4 oefeningen uit de categorie, roterend per dag.
-export function genereerSessie(focus, seed = 1) {
+// Drie intensiteiten: lichter (minder reps), normaal, zwaarder (meer oefeningen + rondes).
+export const INTENSITEITEN = ['licht', 'normaal', 'zwaar'];
+export const INTENSITEIT_LABEL = { licht: 'Lichter', normaal: 'Normaal', zwaar: 'Zwaarder' };
+const INTENSITEIT_CFG = {
+  licht: { aantal: 4, rondes: 3, duurDelta: -2 },
+  normaal: { aantal: 4, rondes: 3, duurDelta: 0 },
+  zwaar: { aantal: 6, rondes: 4, duurDelta: 8 },
+};
+
+// Genereert een losse focus-sessie: oefeningen uit de categorie, roterend per dag.
+// Intensiteit bepaalt het aantal oefeningen, de rondes en de duur.
+export function genereerSessie(focus, seed = 1, intensiteit = 'normaal') {
   if (focus === 'rust') {
     return {
-      type: 'herstel', focus: 'rust', titel: 'Herstel & mobiliteit', duurMin: 12,
+      type: 'herstel', focus: 'rust', intensiteit: 'normaal', titel: 'Herstel & mobiliteit', duurMin: 12,
       materiaal: ['Mat'],
       blokken: [blok('Rustig bewegen', '10 min', 2, ['inchworm'])],
       opwarming: OPWARMING, afsluiting: AFSLUITING,
     };
   }
+  const cfg = INTENSITEIT_CFG[intensiteit] || INTENSITEIT_CFG.normaal;
   const info = FOCUS_INFO[focus] || FOCUS_INFO.buik;
   const cat = FOCUS_INFO[focus] ? focus : 'buik';
   const refs = oefeningenVanCategorie(cat);
-  const aantal = Math.min(4, refs.length);
-  const offset = refs.length ? ((seed - 1) * aantal) % refs.length : 0;
+  const aantal = Math.min(cfg.aantal, refs.length);
+  // Vaste stride 4 → "zwaar" is een superset van "normaal" voor dezelfde dag.
+  const offset = refs.length ? ((seed - 1) * 4) % refs.length : 0;
   const gekozen = [];
   for (let i = 0; i < aantal; i++) gekozen.push(refs[(offset + i) % refs.length]);
+  const duurMin = Math.max(10, info.duurMin + cfg.duurDelta);
   return {
-    type: focus, focus, titel: info.titel, duurMin: info.duurMin,
+    type: focus, focus, intensiteit, titel: info.titel, duurMin,
     materiaal: info.materiaal,
-    blokken: [blok(info.blokTitel, `${info.duurMin - 4} min`, 3, gekozen)],
+    blokken: [blok(info.blokTitel, `${duurMin - 4} min`, cfg.rondes, gekozen)],
     opwarming: OPWARMING, afsluiting: AFSLUITING,
   };
 }
@@ -345,6 +358,7 @@ function genereerCustomSessie(refs) {
   return {
     type: 'custom', focus: 'custom', titel: 'Eigen samenstelling', duurMin: duur,
     materiaal: [...matSet],
+    intensiteit: 'normaal',
     blokken: [blok('Oefeningen', `${Math.max(6, geldig.length * 3)} min`, 3, geldig)],
     opwarming: OPWARMING, afsluiting: AFSLUITING,
   };
@@ -352,12 +366,12 @@ function genereerCustomSessie(refs) {
 
 // Sessie met eventuele per-dag override (focus-string óf eigen oefeningenlijst).
 const GELDIGE_FOCUS = ['buik', 'cali', 'boven', 'rust'];
-export function sessieMetOverride(cyclusDag, override) {
+export function sessieMetOverride(cyclusDag, override, intensiteit = 'normaal') {
   if (override && typeof override === 'object' && Array.isArray(override.refs) && override.refs.length) {
     return genereerCustomSessie(override.refs);
   }
   const focus = GELDIGE_FOCUS.includes(override) ? override : focusVoorDag(cyclusDag);
-  return genereerSessie(focus, cyclusDag);
+  return genereerSessie(focus, cyclusDag, intensiteit);
 }
 
 // Grove spier-focus van een sessie (voor "waar werk je vandaag aan").

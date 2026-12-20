@@ -1,6 +1,6 @@
 // Oefeningen — bibliotheek van alle oefeningen (ingebouwd + zelf toegevoegd).
 // Toont per oefening een demo-thumbnail (tik = video), spieren, reps en techniek.
-import { OEFENINGEN, categorieVan, CATEGORIE_LABEL, CATEGORIE_VOLGORDE } from '../data/trainingen.js';
+import { OEFENINGEN, categorieVan, CATEGORIE_LABEL, CATEGORIE_VOLGORDE, genereerSessie } from '../data/trainingen.js';
 import { voegEigenOefeningToe, verwijderEigenOefening } from '../data/db.js';
 import { zoekVideoId, foutTekst } from '../data/youtube.js';
 import { spierMapSvg } from '../data/spieren.js';
@@ -8,6 +8,7 @@ import { spierMapSvg } from '../data/spieren.js';
 let filter = 'alles'; // 'alles' | 'buik' | 'boven' | 'cali'
 let toevoegenOpen = false;
 let zoekterm = '';
+let combiOpen = false;
 
 // YouTube-video-id uit URL of losse id halen.
 function parseYtId(invoer) {
@@ -110,6 +111,49 @@ function toevoegForm() {
     </form>`;
 }
 
+// Dag-combinaties: hoe de app per focus-dag een sessie samenstelt (voorbeeld + rotatie-uitleg).
+function dagCombinaties() {
+  const focussen = [
+    { focus: 'buik', naam: 'Buikdag' },
+    { focus: 'cali', naam: 'Calisthenics-dag' },
+    { focus: 'boven', naam: 'Kettlebell-dag' },
+  ];
+  const kaarten = focussen.map(({ focus, naam }) => {
+    const s = genereerSessie(focus, 1, 'normaal');
+    const b = s.blokken[0];
+    const chips = b.refs
+      .map((r) => OEFENINGEN[r]?.naam)
+      .filter(Boolean)
+      .map((n) => `<span class="inline-flex px-gutter-sm py-0.5 rounded-full bg-surface-container-high font-label text-label-sm text-on-surface-variant">${n}</span>`)
+      .join('');
+    return `
+      <div class="bg-surface-container-low rounded-md p-gutter-md border border-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h3 class="font-title text-title-md text-on-surface">${naam}</h3>
+          <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0">${s.duurMin} min · ${b.rondes} rondes</span>
+        </div>
+        <p class="font-label text-label-sm text-on-surface-variant">${s.materiaal.join(' · ')}</p>
+        <div class="flex flex-wrap gap-gutter-xs">${chips}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <section class="flex flex-col gap-gutter-sm">
+      <button id="btn-combi" type="button" aria-expanded="${combiOpen}" class="flex items-center justify-between gap-gutter-sm w-full bg-surface-container rounded-lg px-gutter-lg py-gutter-md border border-outline-variant hover:bg-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">checklist</span>
+          <span class="font-title text-title-md text-on-surface">Dag-combinaties</span>
+        </span>
+        <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">${combiOpen ? 'expand_less' : 'expand_more'}</span>
+      </button>
+      ${combiOpen ? `
+        <div class="flex flex-col gap-gutter-sm">
+          ${kaarten}
+          <p class="font-body text-body-md text-on-surface-variant px-gutter-xs">Zo bouwt de app een trainingsdag op. De oefeningen <strong>roteren per dag</strong> binnen de categorie; met de knop <em>Zwaarder</em> in Training krijg je meer oefeningen en rondes. Rust-dagen zijn licht herstel.</p>
+        </div>` : ''}
+    </section>`;
+}
+
 function alleItems(state) {
   const ingebouwd = Object.entries(OEFENINGEN).map(([ref, oef]) => ({ key: ref, oef, categorie: categorieVan(ref), eigen: false }));
   const eigen = (state.eigenOefeningen || []).map((o) => ({ key: `eigen-${o.id}`, oef: o, categorie: o.categorie || 'boven', eigen: true, id: o.id }));
@@ -160,6 +204,8 @@ export function render(state) {
       </button>
     </div>
 
+    ${dagCombinaties()}
+
     ${toevoegenOpen ? toevoegForm() : ''}
 
     ${inhoud}`;
@@ -190,6 +236,11 @@ export function init(root, { state, rerender }) {
   };
   zoekInput?.addEventListener('input', pasZoekToe);
   if (zoekterm) pasZoekToe();
+
+  root.querySelector('#btn-combi')?.addEventListener('click', async () => {
+    combiOpen = !combiOpen;
+    await rerender();
+  });
 
   root.querySelector('#btn-oef-toevoegen')?.addEventListener('click', async () => {
     toevoegenOpen = !toevoegenOpen;

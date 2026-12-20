@@ -7,8 +7,8 @@
 @import '@fontsource/spline-sans-mono/500.css';
 @import '@fontsource/spline-sans-mono/600.css';
 
-/* Material Symbols (lokaal) */
-@import 'material-symbols/outlined.css';
+/* Material Symbols — lokaal, versmald tot alleen de gebruikte iconen (~7 KB) */
+@import './material-symbols.css';
 
 @tailwind base;
 @tailwind components;

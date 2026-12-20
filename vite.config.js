@@ -30,8 +30,6 @@ export default defineConfig({
         // App-shell + lokale fonts offline cachen. Externe video's blijven network-only.
         globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
         navigateFallback: 'index.html',
-        // TODO (optimalisatie): Material Symbols-font subsetten tot gebruikte iconen (~3,4 MB nu).
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),
   ],

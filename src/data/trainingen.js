@@ -26,13 +26,6 @@ export const OEFENINGEN = {
     repsNormaal: '3 × 12', repsLicht: '3 × 8', demo: 'core',
     videoQuery: 'lying leg raises form', videoId: 'HPXqFqBK728',
   },
-  hangingkneeraise: {
-    naam: 'Hanging knee raise',
-    spieren: 'Onderbuik · heupbuigers',
-    techniek: 'Hang aan een stang, breng de knieën gecontroleerd omhoog naar de borst zonder te zwaaien. (Optrekstang nodig.)',
-    repsNormaal: '3 × 12', repsLicht: '3 × 8', demo: 'core',
-    videoQuery: 'hanging knee raise form', videoId: 'O7iDA3ory-w',
-  },
   bicycle: {
     naam: 'Bicycle crunch',
     spieren: 'Schuine buik · rechte buik',
@@ -43,7 +36,7 @@ export const OEFENINGEN = {
   russiantwist: {
     naam: 'Russian twist',
     spieren: 'Schuine buik',
-    techniek: 'Leun iets achterover, draai de romp van links naar rechts (optioneel met kettlebell of dumbbell). Borst open.',
+    techniek: 'Leun iets achterover, draai de romp van links naar rechts (optioneel met de kettlebell). Borst open.',
     repsNormaal: '3 × 20', repsLicht: '3 × 14', demo: 'core',
     videoQuery: 'russian twist form', videoId: '_0-9GTnmQZ4',
   },
@@ -83,11 +76,11 @@ export const OEFENINGEN = {
     videoQuery: 'mountain climbers form', videoId: 'hq_0YlyfqGM',
   },
   woodchopper: {
-    naam: 'Woodchopper (dumbbell)',
+    naam: 'Kettlebell woodchopper',
     spieren: 'Schuine buik · core',
-    techniek: 'Trek het gewicht diagonaal van hoog naar laag over je lichaam, draai vanuit de romp. Wissel van kant.',
+    techniek: 'Trek de kettlebell diagonaal van hoog naar laag over je lichaam, draai vanuit de romp. Wissel van kant.',
     repsNormaal: '3 × 12 p/zijde', repsLicht: '3 × 10 p/zijde', demo: 'row',
-    videoQuery: 'dumbbell woodchopper form', videoId: 'Rf-2l8Z40dg',
+    videoQuery: 'kettlebell woodchopper form', videoId: 'FbwdU83kkjs',
   },
 
   // --- Kettlebell (full body, 12 kg) ---
@@ -221,7 +214,7 @@ export function sessieVoorDag(cyclusDag) {
 
 // Categorie per oefening (voor de oefeningenbibliotheek).
 const BUIK_OEFENINGEN = new Set([
-  'crunch', 'reversecrunch', 'beenheffen', 'hangingkneeraise', 'bicycle', 'russiantwist',
+  'crunch', 'reversecrunch', 'beenheffen', 'bicycle', 'russiantwist',
   'sideplank', 'obliquecrunch', 'flutterkicks', 'plank', 'mountainclimbers', 'woodchopper',
 ]);
 

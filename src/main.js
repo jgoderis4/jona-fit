@@ -65,16 +65,17 @@ function renderNav(active) {
     </nav>`;
 }
 
-// Herlaadt de data en tekent het huidige scherm opnieuw.
+// Herlaadt de data en tekent het huidige scherm opnieuw (scrollpositie behouden).
 async function rerender() {
   appState = await laadAppStatus();
-  render();
+  render({ keepScroll: true });
 }
 
-function render() {
+function render({ keepScroll = false } = {}) {
   const route = currentRoute();
   const screen = SCREENS[route].mod;
   const app = document.getElementById('app');
+  const vorigeScroll = window.scrollY;
 
   app.innerHTML = `
     <div class="min-h-screen flex flex-col max-w-md mx-auto bg-surface relative pb-28">
@@ -89,11 +90,11 @@ function render() {
     screen.init(document.getElementById('screen'), { state: appState, rerender });
   }
 
-  window.scrollTo(0, 0);
+  window.scrollTo(0, keepScroll ? vorigeScroll : 0);
   document.title = `Jona Fit — ${SCREENS[route].label}`;
 }
 
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => render({ keepScroll: false }));
 
 async function boot() {
   appState = await laadAppStatus();

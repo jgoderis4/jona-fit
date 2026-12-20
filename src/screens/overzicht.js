@@ -179,6 +179,8 @@ export function render(state) {
       ${weegGrafiek(state.reeksGewicht, state.instellingen)}
     </article>
 
+    ${trainingskalender(state)}
+
     <section aria-label="Eerdere registraties" class="flex flex-col gap-gutter-sm">
       <div class="flex items-center justify-between px-gutter-xs">
         <h2 class="font-title text-title-md text-on-surface">Eerdere registraties</h2>
@@ -188,6 +190,53 @@ export function render(state) {
         ${geschiedenis(state, doel)}
       </div>
     </section>`;
+}
+
+const MAAND_NAMEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+
+function trainingskalender(state) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const [jaar, maand] = state.vandaagISO.split('-').map(Number); // maand 1-12
+  const voltooid = new Set(state.dagen.filter((d) => d.trainingVoltooid).map((d) => d.datum));
+  const start = state.instellingen.cyclusStart || state.vandaagISO; // vóór de start: niet als gemist tonen
+  const dagenInMaand = new Date(jaar, maand, 0).getDate();
+  // Weekdag van de 1e (ma=0 … zo=6)
+  const eersteWeekdag = (new Date(jaar, maand - 1, 1).getDay() + 6) % 7;
+
+  const koppen = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']
+    .map((d) => `<span class="text-center font-label text-label-sm text-on-surface-variant">${d}</span>`).join('');
+
+  const cellen = [];
+  for (let i = 0; i < eersteWeekdag; i++) cellen.push('<span></span>');
+  for (let dag = 1; dag <= dagenInMaand; dag++) {
+    const datum = `${jaar}-${pad(maand)}-${pad(dag)}`;
+    const isVandaag = datum === state.vandaagISO;
+    const isVerleden = datum < state.vandaagISO;
+    const gedaan = voltooid.has(datum);
+    let cls = 'bg-surface-container-low text-on-surface-variant'; // toekomst / vóór start
+    if (gedaan) cls = 'bg-success-container text-on-success-container';
+    else if (isVerleden && datum >= start) cls = 'bg-error-container/50 text-on-error-container';
+    const ring = isVandaag ? ' ring-2 ring-primary' : '';
+    cellen.push(`<span class="aspect-square flex items-center justify-center rounded-md font-mono text-mono-sm tabular-nums ${cls}${ring}">${dag}</span>`);
+  }
+
+  return `
+    <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <h2 class="font-title text-title-md text-on-surface">Trainingskalender</h2>
+          <p class="font-body text-body-md text-on-surface-variant">${MAAND_NAMEN[maand - 1]} ${jaar}</p>
+        </div>
+        <span class="material-symbols-outlined text-primary" aria-hidden="true">calendar_month</span>
+      </header>
+      <div class="grid grid-cols-7 gap-gutter-xs">${koppen}</div>
+      <div class="grid grid-cols-7 gap-gutter-xs">${cellen.join('')}</div>
+      <div class="flex items-center gap-gutter-lg pt-gutter-xs">
+        <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant"><span class="w-3 h-3 rounded-sm bg-success-container"></span>Gedaan</span>
+        <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant"><span class="w-3 h-3 rounded-sm bg-error-container/50"></span>Gemist</span>
+        <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant"><span class="w-3 h-3 rounded-sm ring-2 ring-primary"></span>Vandaag</span>
+      </div>
+    </article>`;
 }
 
 function geschiedenis(state, doel) {

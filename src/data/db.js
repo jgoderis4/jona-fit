@@ -80,6 +80,10 @@ export async function verwijderFoto(id) {
   await (await getDB()).delete(STORES.FOTOS, id);
 }
 
+export async function getFotosAantal() {
+  return (await getDB()).count(STORES.FOTOS);
+}
+
 // --- Instellingen ----------------------------------------------------------
 export async function getInstelling(key, standaard = undefined) {
   const rec = await (await getDB()).get(STORES.INSTELLINGEN, key);

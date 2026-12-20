@@ -45,6 +45,66 @@ function doelVoortgang(state) {
     </div>`;
 }
 
+const MAAND_KORT2 = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+
+const MIJLPALEN = [
+  { icon: 'local_fire_department', label: '7 dagen streak', check: (s) => s.streak >= 7 },
+  { icon: 'local_fire_department', label: '14 dagen streak', check: (s) => s.streak >= 14 },
+  { icon: 'local_fire_department', label: '30 dagen streak', check: (s) => s.streak >= 30 },
+  { icon: 'fitness_center', label: '10 trainingen', check: (s) => s.aantalVoltooid >= 10 },
+  { icon: 'fitness_center', label: '25 trainingen', check: (s) => s.aantalVoltooid >= 25 },
+  { icon: 'fitness_center', label: '50 trainingen', check: (s) => s.aantalVoltooid >= 50 },
+  { icon: 'monitor_weight', label: '-1 kg', check: (s) => s.verloren >= 1 },
+  { icon: 'monitor_weight', label: '-2,5 kg', check: (s) => s.verloren >= 2.5 },
+  { icon: 'monitor_weight', label: '-5 kg', check: (s) => s.verloren >= 5 },
+  { icon: 'photo_camera', label: '1e foto', check: (s) => s.fotosAantal >= 1 },
+];
+
+function mijlpalen(state) {
+  const items = MIJLPALEN.map((m) => ({ ...m, behaald: m.check(state) }));
+  const behaald = items.filter((m) => m.behaald).length;
+  const cellen = items.map((m) => `
+    <div class="flex flex-col items-center gap-gutter-xs text-center ${m.behaald ? '' : 'opacity-40'}">
+      <span class="inline-flex items-center justify-center w-11 h-11 rounded-full ${m.behaald ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant'}">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">${m.icon}</span>
+      </span>
+      <span class="font-label text-label-sm ${m.behaald ? 'text-on-surface' : 'text-outline'}">${m.label}</span>
+    </div>`).join('');
+  return `
+    <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <h2 class="font-title text-title-md text-on-surface">Mijlpalen</h2>
+        <span class="font-mono text-mono-sm text-primary tabular-nums">${behaald}/${items.length}</span>
+      </header>
+      <div class="grid grid-cols-4 gap-gutter-md">${cellen}</div>
+    </article>`;
+}
+
+function weegTrend(state) {
+  const r = state.reeksGewicht;
+  if (r.length < 2) return '';
+  const eerste = r[0], laatste = r[r.length - 1];
+  const dagen = Math.round((new Date(laatste.datum) - new Date(eerste.datum)) / 86400000);
+  if (dagen < 3) return '';
+  const perWeek = ((laatste.kg - eerste.kg) / dagen) * 7;
+  const streefMax = state.instellingen.streefMax ?? 90;
+  const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  let tekst;
+  if (perWeek <= -0.05) {
+    if (laatste.kg > streefMax) {
+      const weken = (laatste.kg - streefMax) / -perWeek;
+      const doel = new Date(laatste.datum);
+      doel.setDate(doel.getDate() + Math.round(weken * 7));
+      tekst = `Tempo ${fmt(perWeek)} kg/week · doel rond ${doel.getDate()} ${MAAND_KORT2[doel.getMonth()]} ${doel.getFullYear()}`;
+    } else {
+      tekst = `Tempo ${fmt(perWeek)} kg/week · doel bereikt 🎉`;
+    }
+  } else {
+    tekst = 'Nog geen daling — hou vol 💪';
+  }
+  return `<div class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">monitor_weight</span><span class="font-label text-label-sm text-on-surface-variant">${tekst}</span></div>`;
+}
+
 function weegGrafiek(reeks, instellingen) {
   const punten = reeks.slice(-14);
   if (punten.length < 2) {
@@ -203,8 +263,11 @@ export function render(state) {
         </div>
       </header>
       ${doelVoortgang(state)}
+      ${weegTrend(state)}
       ${weegGrafiek(state.reeksGewicht, state.instellingen)}
     </article>
+
+    ${mijlpalen(state)}
 
     ${trainingskalender(state)}
 

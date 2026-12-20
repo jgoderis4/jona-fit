@@ -199,6 +199,22 @@ export function render(state) {
       </footer>`}
     </article>
 
+    <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <h3 class="font-title text-title-md text-on-surface">Rusttimer</h3>
+          <p class="font-body text-body-md text-on-surface-variant">Pauze tussen de rondes (pieptoon op 0)</p>
+        </div>
+        <span id="rust-display" class="font-mono text-display-lg-mobile text-on-surface-variant tabular-nums">Rust</span>
+      </header>
+      <div class="grid grid-cols-4 gap-gutter-sm">
+        <button type="button" data-rust="30" class="py-gutter-md rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-lg">30s</button>
+        <button type="button" data-rust="45" class="py-gutter-md rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-lg">45s</button>
+        <button type="button" data-rust="60" class="py-gutter-md rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-lg">60s</button>
+        <button type="button" id="rust-stop" aria-label="Rusttimer stoppen" class="py-gutter-md rounded-md bg-surface-container-highest text-on-surface-variant font-label text-label-lg">Stop</button>
+      </div>
+    </article>
+
     <section aria-label="Opwarming" class="flex flex-col gap-gutter-sm">
       <div class="flex items-center justify-between px-gutter-xs">
         <h2 class="font-title text-title-md text-on-surface">1. Opwarming</h2>
@@ -261,6 +277,56 @@ export function init(root, { state, rerender }) {
     if (timerId) { clearInterval(timerId); timerId = null; }
     seconds = sessie.duurMin * 60; renderTimer();
     timerIcon.textContent = 'play_arrow'; timerLabel.textContent = 'Start';
+  });
+
+  // Rusttimer tussen de rondes (met pieptoon)
+  let rustId = null;
+  const rustDisplay = root.querySelector('#rust-display');
+  const piep = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const maakToon = (start) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 880;
+        o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(0.3, start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+        o.start(start); o.stop(start + 0.2);
+      };
+      maakToon(ctx.currentTime);
+      maakToon(ctx.currentTime + 0.25);
+      setTimeout(() => ctx.close(), 800);
+    } catch (_) { /* geen audio beschikbaar */ }
+  };
+  const toonRust = (s) => { rustDisplay.textContent = `0:${String(s).padStart(2, '0')}`; };
+  const startRust = (sec) => {
+    if (rustId) clearInterval(rustId);
+    let s = sec;
+    rustDisplay.classList.remove('text-on-surface-variant');
+    rustDisplay.classList.add('text-primary');
+    toonRust(s);
+    rustId = setInterval(() => {
+      s -= 1;
+      if (s <= 0) {
+        clearInterval(rustId); rustId = null;
+        rustDisplay.textContent = 'Klaar!';
+        piep();
+        setTimeout(() => {
+          rustDisplay.textContent = 'Rust';
+          rustDisplay.classList.add('text-on-surface-variant');
+          rustDisplay.classList.remove('text-primary');
+        }, 1500);
+      } else toonRust(s);
+    }, 1000);
+  };
+  root.querySelectorAll('[data-rust]').forEach((b) =>
+    b.addEventListener('click', () => startRust(Number(b.getAttribute('data-rust')))));
+  root.querySelector('#rust-stop')?.addEventListener('click', () => {
+    if (rustId) { clearInterval(rustId); rustId = null; }
+    rustDisplay.textContent = 'Rust';
+    rustDisplay.classList.add('text-on-surface-variant');
+    rustDisplay.classList.remove('text-primary');
   });
 
   // Rondes afvinken — opslaan zonder volledige rerender (timer/lichtmodus blijven staan)

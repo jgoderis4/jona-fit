@@ -96,6 +96,8 @@ export function render(state) {
   const inBewerking = !!bewerkDatum;
 
   return `
+    ${dagQuote(state)}
+
     <section aria-label="Dagelijkse stand" class="grid grid-cols-2 gap-gutter-md items-stretch">
       <article class="h-full bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col justify-between gap-gutter-sm">
         <header class="flex items-center justify-between gap-gutter-xs">
@@ -218,12 +220,46 @@ export function render(state) {
 
 const MAAND_NAMEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 
+const QUOTES = [
+  'One body. One mind. One mission.',
+  'Discipline vandaag, kracht morgen.',
+  'Geen excuses. Gewoon doen.',
+  'Elke rep telt.',
+  'Sterker dan gisteren.',
+  'Consistentie verslaat motivatie.',
+  'Train als een soldaat.',
+  'Pijn is tijdelijk, trots blijft.',
+  'Je enige concurrent is jezelf.',
+  'Klein elke dag = groot resultaat.',
+  'Begin. De rest volgt.',
+  'Rust is deel van de training.',
+  'Kracht komt van volhouden.',
+  'Winnaars trainen, verliezers klagen.',
+];
+
+function dagQuote(state) {
+  const [y, m, d] = state.vandaagISO.split('-').map(Number);
+  const idx = (y * 372 + m * 31 + d) % QUOTES.length;
+  return `
+    <article class="bg-surface-container-low rounded-lg px-gutter-lg py-gutter-md border border-outline-variant flex items-center gap-gutter-md">
+      <span class="material-symbols-outlined text-primary" aria-hidden="true">format_quote</span>
+      <p class="font-headline text-title-md text-on-surface text-balance">${QUOTES[idx]}</p>
+    </article>`;
+}
+
 function trainingskalender(state) {
   const pad = (n) => String(n).padStart(2, '0');
   const [jaar, maand] = state.vandaagISO.split('-').map(Number); // maand 1-12
   const voltooid = new Set(state.dagen.filter((d) => d.trainingVoltooid).map((d) => d.datum));
   const start = state.instellingen.cyclusStart || state.vandaagISO; // vóór de start: niet als gemist tonen
   const dagenInMaand = new Date(jaar, maand, 0).getDate();
+
+  // Maandstatistiek: getraind / dagen tot nu toe
+  const maandPrefix = `${jaar}-${pad(maand)}`;
+  const gedaanDezeMaand = state.dagen.filter((d) => d.trainingVoltooid && d.datum.startsWith(maandPrefix)).length;
+  const vandaagDag = Number(state.vandaagISO.split('-')[2]);
+  const startDag = start.startsWith(maandPrefix) ? Number(start.split('-')[2]) : 1;
+  const dagenTotNu = Math.max(1, vandaagDag - startDag + 1);
   // Weekdag van de 1e (ma=0 … zo=6)
   const eersteWeekdag = (new Date(jaar, maand - 1, 1).getDay() + 6) % 7;
 
@@ -249,7 +285,7 @@ function trainingskalender(state) {
       <header class="flex items-center justify-between gap-gutter-sm">
         <div>
           <h2 class="font-title text-title-md text-on-surface">Trainingskalender</h2>
-          <p class="font-body text-body-md text-on-surface-variant">${MAAND_NAMEN[maand - 1]} ${jaar}</p>
+          <p class="font-body text-body-md text-on-surface-variant">${MAAND_NAMEN[maand - 1]} ${jaar} · <span class="text-primary">${gedaanDezeMaand} van ${dagenTotNu} dagen getraind</span></p>
         </div>
         <span class="material-symbols-outlined text-primary" aria-hidden="true">calendar_month</span>
       </header>

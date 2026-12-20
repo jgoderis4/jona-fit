@@ -4,7 +4,7 @@ import {
   parseGewicht, parseStappen, cyclusDag,
 } from '../data/model.js';
 import { patchDag, verwijderDag, setInstelling } from '../data/db.js';
-import { sessieVoorDag, sessieFocus } from '../data/trainingen.js';
+import { sessieMetOverride, sessieFocus } from '../data/trainingen.js';
 
 // Welke dag wordt in het formulier bewerkt (null = vandaag).
 let bewerkDatum = null;
@@ -87,7 +87,7 @@ export function render(state) {
   const streefMin = state.instellingen.streefMin ?? 85;
   const streefMax = state.instellingen.streefMax ?? 90;
   const voltooid = !!state.vandaag?.trainingVoltooid;
-  const sessieVandaag = sessieVoorDag(state.cyclusDag);
+  const sessieVandaag = sessieMetOverride(state.cyclusDag, state.instellingen.dagoverrides?.[state.vandaagISO]);
 
   // Formulier: bewerk-datum of vandaag
   const actieveDatum = bewerkDatum || state.vandaagISO;
@@ -248,11 +248,12 @@ function dagQuote(state) {
     </article>`;
 }
 
-const PRIO_OPTIES = [
-  ['', 'Gebalanceerd'],
-  ['buik', '+ Buik'],
-  ['cali', '+ Calisthenics'],
-  ['boven', '+ Kettlebell'],
+const FOCUS_OPTIES = [
+  ['', 'App-standaard'],
+  ['buik', 'Buik'],
+  ['boven', 'Kettlebell'],
+  ['cali', 'Calisthenics'],
+  ['rust', 'Rust'],
 ];
 
 function statusBadge(soort) {
@@ -301,8 +302,10 @@ function trainingskalender(state) {
   }
 
   // Detailpaneel voor de gekozen dag
+  const overrides = state.instellingen.dagoverrides || {};
+  const overrideSel = overrides[geselecteerd] || '';
   const cd = cyclusDag(start, geselecteerd);
-  const sessieSel = sessieVoorDag(cd);
+  const sessieSel = sessieMetOverride(cd, overrideSel);
   const gedaanSel = voltooid.has(geselecteerd);
   let soort = 'gepland';
   if (gedaanSel) soort = 'voltooid';
@@ -322,11 +325,10 @@ function trainingskalender(state) {
       </div>
     </div>`;
 
-  const huidigePrio = state.instellingen.prioriteit || '';
-  const prioChips = PRIO_OPTIES.map(([val, lbl]) => {
-    const actief = huidigePrio === val;
+  const focusChips = FOCUS_OPTIES.map(([val, lbl]) => {
+    const actief = overrideSel === val;
     const c = actief ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-high text-on-surface-variant border-outline-variant';
-    return `<button type="button" data-prio="${val}" class="px-gutter-md py-gutter-xs rounded-full border ${c} font-label text-label-sm">${lbl}</button>`;
+    return `<button type="button" data-focus="${val}" class="px-gutter-md py-gutter-xs rounded-full border ${c} font-label text-label-sm">${lbl}</button>`;
   }).join('');
 
   return `
@@ -349,8 +351,8 @@ function trainingskalender(state) {
       ${detail}
 
       <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
-        <span class="font-label text-label-sm text-on-surface-variant">Korte-termijn prioriteit — voegt een extra blok toe aan elke training</span>
-        <div class="flex items-center gap-gutter-sm flex-wrap">${prioChips}</div>
+        <span class="font-label text-label-sm text-on-surface-variant">Focus voor deze dag — overschrijf het schema</span>
+        <div class="flex items-center gap-gutter-sm flex-wrap">${focusChips}</div>
       </div>
     </article>`;
 }
@@ -441,10 +443,15 @@ export function init(root, { state, rerender }) {
     });
   });
 
-  // Korte-termijn prioriteit
-  root.querySelectorAll('[data-prio]').forEach((btn) => {
+  // Per-dag focus overschrijven
+  root.querySelectorAll('[data-focus]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      await setInstelling('prioriteit', btn.getAttribute('data-prio'));
+      const focus = btn.getAttribute('data-focus');
+      const datum = kalenderSelectie || state.vandaagISO;
+      const overrides = { ...(state.instellingen.dagoverrides || {}) };
+      if (focus) overrides[datum] = focus;
+      else delete overrides[datum];
+      await setInstelling('dagoverrides', overrides);
       await rerender();
     });
   });

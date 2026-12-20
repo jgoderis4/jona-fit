@@ -273,53 +273,58 @@ function blok(titel, duurLabel, rondes, refs) {
   return { titel, duurLabel, rondes, refs };
 }
 
-export const CYCLUS = [
-  { dag: 1, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
-    materiaal: ['Mat', 'Kettlebell 12 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['crunch', 'bicycle']), blok('Kettlebell', '8 min', 3, ['swing', 'gobletsquat'])] },
-  { dag: 2, type: 'kettlebell', titel: 'Kettlebell & push', duurMin: 20,
-    materiaal: ['Kettlebell 12 kg', 'Mat'],
-    blokken: [blok('Kettlebell', '11 min', 3, ['swing', 'gobletsquat', 'row']), blok('Calisthenics', '6 min', 3, ['pushup', 'diamondpushup'])] },
-  { dag: 3, type: 'core', titel: 'Buikspieren', duurMin: 16,
-    materiaal: ['Mat'],
-    blokken: [blok('Core', '12 min', 3, ['crunch', 'beenheffen', 'obliquecrunch', 'plank'])] },
-  { dag: 4, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
-    materiaal: ['Mat', 'Kettlebell 12 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'bicycle']), blok('Kettlebell', '8 min', 3, ['deadlift', 'row'])] },
-  { dag: 5, type: 'herstel', titel: 'Herstel & mobiliteit', duurMin: 12,
-    materiaal: ['Mat'],
-    blokken: [blok('Rustig bewegen', '10 min', 2, ['inchworm'])] },
-  { dag: 6, type: 'kettlebell', titel: 'Kettlebell & push', duurMin: 20,
-    materiaal: ['Kettlebell 12 kg', 'Mat'],
-    blokken: [blok('Kettlebell', '11 min', 3, ['deadlift', 'reverselunge', 'row']), blok('Calisthenics', '6 min', 3, ['pikepushup', 'superman'])] },
-  { dag: 7, type: 'core', titel: 'Buikspieren', duurMin: 16,
-    materiaal: ['Mat'],
-    blokken: [blok('Core', '12 min', 3, ['reversecrunch', 'bicycle', 'sideplank', 'mountainclimbers'])] },
-  { dag: 8, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
-    materiaal: ['Mat', 'Kettlebell 12 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['crunch', 'russiantwist']), blok('Kettlebell', '8 min', 3, ['swing', 'overheadpress'])] },
-  { dag: 9, type: 'kettlebell', titel: 'Kettlebell & conditie', duurMin: 20,
-    materiaal: ['Kettlebell 12 kg', 'Dumbbell', 'Mat'],
-    blokken: [blok('Kettlebell', '11 min', 3, ['gobletsquat', 'sumosquat', 'curl', 'tricepext']), blok('Calisthenics', '6 min', 3, ['burpee', 'jumpsquat', 'splitsquat'])] },
-  { dag: 10, type: 'herstel', titel: 'Herstel & mobiliteit', duurMin: 12,
-    materiaal: ['Mat'],
-    blokken: [blok('Rustig bewegen', '10 min', 1, ['plank'])] },
-  { dag: 11, type: 'core', titel: 'Buikspieren', duurMin: 16,
-    materiaal: ['Mat'],
-    blokken: [blok('Core', '12 min', 3, ['beenheffen', 'flutterkicks', 'bicycle', 'plank'])] },
-  { dag: 12, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
-    materiaal: ['Mat', 'Kettlebell 12 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'reversecrunch']), blok('Kettlebell', '8 min', 3, ['swing', 'halo'])] },
-  { dag: 13, type: 'kettlebell', titel: 'Kettlebell & push', duurMin: 20,
-    materiaal: ['Kettlebell 12 kg', 'Mat'],
-    blokken: [blok('Kettlebell', '11 min', 3, ['row', 'overheadpress', 'reverselunge']), blok('Calisthenics', '6 min', 3, ['widepushup', 'commandoplank'])] },
-  { dag: 14, type: 'core', titel: 'Buikspieren — afsluiter', duurMin: 16,
-    materiaal: ['Mat'],
-    blokken: [blok('Core', '12 min', 3, ['crunch', 'bicycle', 'sideplank', 'woodchopper'])] },
-].map((s) => ({ ...s, opwarming: OPWARMING, afsluiting: AFSLUITING }));
+// 14-daags ritme van LOSSE focus-dagen (geen combo's).
+// 'buik' = buikspieren, 'boven' = kettlebell, 'cali' = calisthenics, 'rust' = herstel.
+export const FOCUS_CYCLUS = [
+  'buik', 'boven', 'cali', 'buik', 'boven', 'rust', 'buik',
+  'boven', 'cali', 'buik', 'boven', 'rust', 'buik', 'boven',
+];
+export const CYCLUS_LENGTE = FOCUS_CYCLUS.length;
+
+const FOCUS_INFO = {
+  buik: { titel: 'Buikspieren', blokTitel: 'Core', materiaal: ['Mat'], duurMin: 16 },
+  cali: { titel: 'Calisthenics', blokTitel: 'Calisthenics', materiaal: ['Mat'], duurMin: 16 },
+  boven: { titel: 'Kettlebell', blokTitel: 'Kettlebell', materiaal: ['Kettlebell 12 kg', 'Dumbbell', 'Mat'], duurMin: 18 },
+};
+
+// Genereert een losse focus-sessie: 4 oefeningen uit de categorie, roterend per dag.
+export function genereerSessie(focus, seed = 1) {
+  if (focus === 'rust') {
+    return {
+      type: 'herstel', focus: 'rust', titel: 'Herstel & mobiliteit', duurMin: 12,
+      materiaal: ['Mat'],
+      blokken: [blok('Rustig bewegen', '10 min', 2, ['inchworm'])],
+      opwarming: OPWARMING, afsluiting: AFSLUITING,
+    };
+  }
+  const info = FOCUS_INFO[focus] || FOCUS_INFO.buik;
+  const cat = FOCUS_INFO[focus] ? focus : 'buik';
+  const refs = oefeningenVanCategorie(cat);
+  const aantal = Math.min(4, refs.length);
+  const offset = refs.length ? ((seed - 1) * aantal) % refs.length : 0;
+  const gekozen = [];
+  for (let i = 0; i < aantal; i++) gekozen.push(refs[(offset + i) % refs.length]);
+  return {
+    type: focus, focus, titel: info.titel, duurMin: info.duurMin,
+    materiaal: info.materiaal,
+    blokken: [blok(info.blokTitel, `${info.duurMin - 4} min`, 3, gekozen)],
+    opwarming: OPWARMING, afsluiting: AFSLUITING,
+  };
+}
+
+export function focusVoorDag(cyclusDag) {
+  return FOCUS_CYCLUS[(cyclusDag - 1 + CYCLUS_LENGTE) % CYCLUS_LENGTE];
+}
 
 export function sessieVoorDag(cyclusDag) {
-  return CYCLUS[(cyclusDag - 1 + CYCLUS.length) % CYCLUS.length];
+  return genereerSessie(focusVoorDag(cyclusDag), cyclusDag);
+}
+
+// Sessie met eventuele per-dag override van de focus.
+const GELDIGE_FOCUS = ['buik', 'cali', 'boven', 'rust'];
+export function sessieMetOverride(cyclusDag, override) {
+  const focus = GELDIGE_FOCUS.includes(override) ? override : focusVoorDag(cyclusDag);
+  return genereerSessie(focus, cyclusDag);
 }
 
 // Grove spier-focus van een sessie (voor "waar werk je vandaag aan").

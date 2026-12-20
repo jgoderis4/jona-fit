@@ -5,8 +5,9 @@ import { voegEigenOefeningToe, verwijderEigenOefening } from '../data/db.js';
 import { zoekVideoId, foutTekst } from '../data/youtube.js';
 import { spierMapSvg } from '../data/spieren.js';
 
-let filter = 'alles'; // 'alles' | 'buik' | 'boven'
+let filter = 'alles'; // 'alles' | 'buik' | 'boven' | 'cali'
 let toevoegenOpen = false;
+let zoekterm = '';
 
 // YouTube-video-id uit URL of losse id halen.
 function parseYtId(invoer) {
@@ -44,8 +45,9 @@ function thumb(oef) {
 
 function kaart(item) {
   const { oef, eigen, id } = item;
+  const zoek = `${oef.naam} ${oef.spieren || ''}`.toLowerCase();
   return `
-    <article class="bg-surface-container rounded-lg p-gutter-md border border-outline-variant flex flex-col gap-gutter-sm">
+    <article data-oef-card data-zoek="${zoek}" class="bg-surface-container rounded-lg p-gutter-md border border-outline-variant flex flex-col gap-gutter-sm">
       ${thumb(oef)}
       <div class="flex items-start justify-between gap-gutter-sm">
         <h3 class="font-title text-title-md text-on-surface">${oef.naam}${eigen ? ' <span class="font-label text-label-sm text-primary align-middle">· Eigen</span>' : ''}</h3>
@@ -124,7 +126,7 @@ export function render(state) {
     inhoud = CATEGORIE_VOLGORDE.map((cat) => {
       const groep = items.filter((it) => it.categorie === cat);
       return `
-        <section class="flex flex-col gap-gutter-sm">
+        <section data-cat-section class="flex flex-col gap-gutter-sm">
           <h2 class="font-title text-title-md text-on-surface px-gutter-xs">${CATEGORIE_LABEL[cat]} <span class="text-on-surface-variant">(${groep.length})</span></h2>
           <div class="flex flex-col gap-gutter-md">${groep.map(kaart).join('')}</div>
         </section>`;
@@ -134,9 +136,16 @@ export function render(state) {
   }
 
   return `
-    <section class="flex flex-col gap-gutter-xs">
-      <h1 class="font-headline text-headline-lg-mobile text-on-surface">Oefeningen</h1>
-      <p class="font-body text-body-md text-on-surface-variant">Alle ${totaal} oefeningen die de app kent. Tik op een demo om de video te bekijken.</p>
+    <section class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-headline-lg-mobile text-on-surface">Oefeningen</h1>
+        <p class="font-body text-body-md text-on-surface-variant">Alle ${totaal} oefeningen die de app kent. Tik op een demo om de video te bekijken.</p>
+      </div>
+      <label class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-gutter-md text-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">search</span>
+        <input id="oef-zoek" type="search" value="${zoekterm}" placeholder="Zoek oefening of spier…" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md pl-10 pr-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
+      </label>
+      <p id="oef-geen-resultaat" class="font-body text-body-md text-on-surface-variant text-center" hidden>Geen oefening gevonden.</p>
     </section>
 
     <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
@@ -160,6 +169,27 @@ export function init(root, { state, rerender }) {
   root.querySelectorAll('[data-filter]').forEach((btn) => {
     btn.addEventListener('click', async () => { filter = btn.getAttribute('data-filter'); await rerender(); });
   });
+
+  // Zoeken — live filteren zonder her-render (behoudt focus).
+  const zoekInput = root.querySelector('#oef-zoek');
+  const geenResultaat = root.querySelector('#oef-geen-resultaat');
+  const pasZoekToe = () => {
+    const term = (zoekInput?.value || '').trim().toLowerCase();
+    zoekterm = term;
+    let zichtbaarCount = 0;
+    root.querySelectorAll('[data-oef-card]').forEach((c) => {
+      const match = !term || c.getAttribute('data-zoek').includes(term);
+      c.hidden = !match;
+      if (match) zichtbaarCount++;
+    });
+    root.querySelectorAll('[data-cat-section]').forEach((sec) => {
+      const any = [...sec.querySelectorAll('[data-oef-card]')].some((c) => !c.hidden);
+      sec.hidden = !any;
+    });
+    if (geenResultaat) geenResultaat.hidden = zichtbaarCount > 0;
+  };
+  zoekInput?.addEventListener('input', pasZoekToe);
+  if (zoekterm) pasZoekToe();
 
   root.querySelector('#btn-oef-toevoegen')?.addEventListener('click', async () => {
     toevoegenOpen = !toevoegenOpen;

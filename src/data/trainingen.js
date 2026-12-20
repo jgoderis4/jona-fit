@@ -334,9 +334,28 @@ export function sessieVoorDag(cyclusDag) {
   return genereerSessie(focusVoorDag(cyclusDag), cyclusDag);
 }
 
-// Sessie met eventuele per-dag override van de focus.
+// Eigen samenstelling: sessie uit een zelfgekozen lijst oefeningen.
+function genereerCustomSessie(refs) {
+  const geldig = refs.filter((r) => OEFENINGEN[r]);
+  const matSet = new Set(['Mat']);
+  geldig.forEach((r) => {
+    if (categorieVan(r) === 'boven') { matSet.add('Kettlebell 12 kg'); if (r === 'curl') matSet.add('Dumbbell'); }
+  });
+  const duur = Math.min(26, 6 + geldig.length * 3);
+  return {
+    type: 'custom', focus: 'custom', titel: 'Eigen samenstelling', duurMin: duur,
+    materiaal: [...matSet],
+    blokken: [blok('Oefeningen', `${Math.max(6, geldig.length * 3)} min`, 3, geldig)],
+    opwarming: OPWARMING, afsluiting: AFSLUITING,
+  };
+}
+
+// Sessie met eventuele per-dag override (focus-string óf eigen oefeningenlijst).
 const GELDIGE_FOCUS = ['buik', 'cali', 'boven', 'rust'];
 export function sessieMetOverride(cyclusDag, override) {
+  if (override && typeof override === 'object' && Array.isArray(override.refs) && override.refs.length) {
+    return genereerCustomSessie(override.refs);
+  }
   const focus = GELDIGE_FOCUS.includes(override) ? override : focusVoorDag(cyclusDag);
   return genereerSessie(focus, cyclusDag);
 }

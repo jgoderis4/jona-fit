@@ -128,6 +128,11 @@ export async function laadAppStatus() {
   const laatsteGewicht = laatste ? laatste.gewichtKg : null;
   const gewichtDelta = laatste && vorige ? laatste.gewichtKg - vorige.gewichtKg : null;
 
+  const metTaille = dagen.filter((d) => typeof d.taille === 'number');
+  const laatsteTaille = metTaille.length ? metTaille[metTaille.length - 1].taille : null;
+  const vorigeTaille = metTaille.length > 1 ? metTaille[metTaille.length - 2].taille : null;
+  const tailleDelta = laatsteTaille != null && vorigeTaille != null ? laatsteTaille - vorigeTaille : null;
+
   return {
     instellingen,
     dagen,
@@ -140,6 +145,8 @@ export async function laadAppStatus() {
     gewichtDelta,
     reeksGewicht: metGewicht.map((d) => ({ datum: d.datum, kg: d.gewichtKg })),
     eigenOefeningen,
+    laatsteTaille,
+    tailleDelta,
     fotosAantal,
     aantalVoltooid: dagen.filter((d) => d.trainingVoltooid).length,
     verloren: laatsteGewicht != null && instellingen.startgewicht != null

@@ -4,11 +4,13 @@ import {
   parseGewicht, parseStappen, cyclusDag,
 } from '../data/model.js';
 import { patchDag, verwijderDag, setInstelling } from '../data/db.js';
-import { sessieMetOverride, sessieFocus } from '../data/trainingen.js';
+import { sessieMetOverride, sessieFocus, OEFENINGEN, categorieVan, CATEGORIE_LABEL, CATEGORIE_VOLGORDE } from '../data/trainingen.js';
 
 // Welke dag wordt in het formulier bewerkt (null = vandaag).
 let bewerkDatum = null;
 let kalenderSelectie = null; // gekozen dag in de kalender (null = vandaag)
+let samenstellenOpen = false; // compose-paneel open
+let samenstellingKeuze = []; // gekozen oefeningen bij zelf samenstellen
 
 function formatDelta(delta) {
   if (delta == null) return null;
@@ -105,6 +107,60 @@ function weegTrend(state) {
   return `<div class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">monitor_weight</span><span class="font-label text-label-sm text-on-surface-variant">${tekst}</span></div>`;
 }
 
+function stappenGrafiek(state) {
+  const doel = state.instellingen.stappendoel ?? 10000;
+  const pad = (n) => String(n).padStart(2, '0');
+  const basis = new Date(`${state.vandaagISO}T00:00:00`);
+  const kaart = new Map(state.dagen.map((d) => [d.datum, d.stappen]));
+  const DGN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+  const rij = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(basis);
+    d.setDate(basis.getDate() - i);
+    const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const stappen = kaart.get(iso) ?? 0;
+    rij.push({
+      dag: DGN[d.getDay()], stappen,
+      pct: Math.min(100, Math.round((stappen / doel) * 100)),
+      gehaald: stappen >= doel, isVandaag: iso === state.vandaagISO,
+    });
+  }
+  const gem = Math.round(rij.reduce((a, r) => a + r.stappen, 0) / 7);
+  const bars = rij.map((r) => `
+    <div class="flex flex-col items-center gap-gutter-xs flex-1">
+      <div class="w-full h-24 flex items-end bg-surface-container-lowest rounded-sm overflow-hidden">
+        <div class="w-full ${r.gehaald ? 'bg-primary' : 'bg-surface-variant'}" style="height: ${Math.max(3, r.pct)}%;" title="${formatStappen(r.stappen)} stappen"></div>
+      </div>
+      <span class="font-label text-label-sm ${r.isVandaag ? 'text-primary' : 'text-on-surface-variant'}">${r.dag}</span>
+    </div>`).join('');
+  return `
+    <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <h2 class="font-title text-title-md text-on-surface">Stappen (7 dagen)</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Gemiddeld ${formatStappen(gem)} · doel ${formatStappen(doel)}</p>
+        </div>
+        <span class="material-symbols-outlined text-primary" aria-hidden="true">directions_walk</span>
+      </header>
+      <div class="flex items-end gap-gutter-sm">${bars}</div>
+    </article>`;
+}
+
+function tailleRegel(state) {
+  if (state.laatsteTaille == null) return '';
+  const d = state.tailleDelta;
+  let deltaTxt = '';
+  if (d != null && d !== 0) {
+    const v = Math.round(Math.abs(d) * 10) / 10;
+    deltaTxt = ` (${d < 0 ? '−' : '+'}${v.toLocaleString('nl-NL')} cm)`;
+  }
+  const kleur = d != null && d <= 0 ? 'text-success' : 'text-warning';
+  return `<div class="flex items-center gap-gutter-xs">
+    <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">straighten</span>
+    <span class="font-label text-label-sm text-on-surface-variant">Taille: <span class="text-on-surface tabular-nums">${state.laatsteTaille.toLocaleString('nl-NL')} cm</span><span class="${kleur}">${deltaTxt}</span></span>
+  </div>`;
+}
+
 function weegGrafiek(reeks, instellingen) {
   const punten = reeks.slice(-14);
   if (punten.length < 2) {
@@ -154,6 +210,7 @@ export function render(state) {
   const bron = state.dagen.find((d) => d.datum === actieveDatum);
   const gewichtVeld = bron?.gewichtKg != null ? String(bron.gewichtKg).replace('.', ',') : '';
   const stappenVeld = bron?.stappen != null ? String(bron.stappen) : '';
+  const tailleVeld = bron?.taille != null ? String(bron.taille).replace('.', ',') : '';
   const inBewerking = !!bewerkDatum;
 
   return `
@@ -245,6 +302,13 @@ export function render(state) {
               <input id="input-weight" type="text" inputmode="decimal" value="${gewichtVeld}" placeholder="93,8" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md pl-10 pr-gutter-sm py-gutter-md font-mono text-mono-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
             </div>
           </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-on-surface-variant">Taille (cm)</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-gutter-md text-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">straighten</span>
+              <input id="input-taille" type="text" inputmode="decimal" value="${tailleVeld}" placeholder="optioneel" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md pl-10 pr-gutter-sm py-gutter-md font-mono text-mono-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
+            </div>
+          </label>
         </div>
         <footer class="flex items-center justify-between gap-gutter-md">
           <span id="checkin-feedback" class="font-label text-label-sm text-success" hidden>Opgeslagen</span>
@@ -264,8 +328,11 @@ export function render(state) {
       </header>
       ${doelVoortgang(state)}
       ${weegTrend(state)}
+      ${tailleRegel(state)}
       ${weegGrafiek(state.reeksGewicht, state.instellingen)}
     </article>
+
+    ${stappenGrafiek(state)}
 
     ${mijlpalen(state)}
 
@@ -413,11 +480,39 @@ function trainingskalender(state) {
 
       ${detail}
 
-      <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+      <div class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
         <span class="font-label text-label-sm text-on-surface-variant">Focus voor deze dag — overschrijf het schema</span>
         <div class="flex items-center gap-gutter-sm flex-wrap">${focusChips}</div>
+        <button id="btn-samenstellen" type="button" class="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-xs rounded-full border font-label text-label-sm ${overrideSel && typeof overrideSel === 'object' ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-high text-on-surface-variant border-outline-variant'}">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">checklist</span>Zelf samenstellen…
+        </button>
+        ${samenstellenOpen ? composePaneel() : ''}
       </div>
     </article>`;
+}
+
+function composePaneel() {
+  const groepen = CATEGORIE_VOLGORDE.map((cat) => {
+    const refs = Object.keys(OEFENINGEN).filter((r) => categorieVan(r) === cat);
+    const chips = refs.map((ref) => {
+      const actief = samenstellingKeuze.includes(ref);
+      const c = actief ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-high text-on-surface-variant border-outline-variant';
+      return `<button type="button" data-pick="${ref}" class="px-gutter-sm py-gutter-xs rounded-full border ${c} font-label text-label-sm">${OEFENINGEN[ref].naam}</button>`;
+    }).join('');
+    return `<div class="flex flex-col gap-gutter-xs">
+      <span class="font-label text-label-sm text-on-surface-variant">${CATEGORIE_LABEL[cat]}</span>
+      <div class="flex items-center gap-gutter-xs flex-wrap">${chips}</div>
+    </div>`;
+  }).join('');
+  return `
+    <div class="bg-surface-container-low rounded-md p-gutter-md border border-primary flex flex-col gap-gutter-md mt-gutter-xs">
+      <p class="font-body text-body-md text-on-surface-variant">Kies de oefeningen voor deze dag (${samenstellingKeuze.length} gekozen).</p>
+      ${groepen}
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button id="btn-samenstellen-annuleer" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-surface-container-highest text-on-surface font-label text-label-lg">Annuleer</button>
+        <button id="btn-samenstellen-opslaan" type="button" class="px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg">Opslaan</button>
+      </div>
+    </div>`;
 }
 
 function geschiedenis(state, doel) {
@@ -438,6 +533,7 @@ function geschiedenis(state, doel) {
           <div class="flex items-center gap-gutter-md">
             <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${d.gewichtKg != null ? formatGewicht(d.gewichtKg) : '— kg'}</span>
             <span class="font-mono text-mono-sm ${stappenGoed ? 'text-success' : 'text-on-surface-variant'} tabular-nums">${d.stappen != null ? formatStappen(d.stappen) + ' stappen' : '— stappen'}</span>
+            ${d.taille != null ? `<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${d.taille.toLocaleString('nl-NL')} cm</span>` : ''}
           </div>
         </div>
         <div class="flex items-center gap-gutter-sm">
@@ -454,6 +550,7 @@ export function init(root, { state, rerender }) {
   const form = root.querySelector('#evening-checkin-form');
   const inputSteps = root.querySelector('#input-steps');
   const inputWeight = root.querySelector('#input-weight');
+  const inputTaille = root.querySelector('#input-taille');
   const feedback = root.querySelector('#checkin-feedback');
 
   form?.addEventListener('submit', async (e) => {
@@ -462,8 +559,10 @@ export function init(root, { state, rerender }) {
     const patch = {};
     const g = parseGewicht(inputWeight.value);
     const s = parseStappen(inputSteps.value);
+    const t = parseGewicht(inputTaille.value);
     if (g != null) patch.gewichtKg = g;
     if (s != null) patch.stappen = s;
+    if (t != null) patch.taille = t;
     if (Object.keys(patch).length === 0) return;
     await patchDag(datum, patch);
     feedback.hidden = false;
@@ -514,8 +613,39 @@ export function init(root, { state, rerender }) {
       const overrides = { ...(state.instellingen.dagoverrides || {}) };
       if (focus) overrides[datum] = focus;
       else delete overrides[datum];
+      samenstellenOpen = false;
       await setInstelling('dagoverrides', overrides);
       await rerender();
     });
+  });
+
+  // Zelf een dag samenstellen
+  root.querySelector('#btn-samenstellen')?.addEventListener('click', async () => {
+    const datum = kalenderSelectie || state.vandaagISO;
+    const huidig = (state.instellingen.dagoverrides || {})[datum];
+    samenstellingKeuze = huidig && typeof huidig === 'object' && Array.isArray(huidig.refs) ? [...huidig.refs] : [];
+    samenstellenOpen = !samenstellenOpen;
+    await rerender();
+  });
+  root.querySelectorAll('[data-pick]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const ref = btn.getAttribute('data-pick');
+      if (samenstellingKeuze.includes(ref)) samenstellingKeuze = samenstellingKeuze.filter((r) => r !== ref);
+      else samenstellingKeuze.push(ref);
+      await rerender();
+    });
+  });
+  root.querySelector('#btn-samenstellen-annuleer')?.addEventListener('click', async () => {
+    samenstellenOpen = false;
+    await rerender();
+  });
+  root.querySelector('#btn-samenstellen-opslaan')?.addEventListener('click', async () => {
+    const datum = kalenderSelectie || state.vandaagISO;
+    const overrides = { ...(state.instellingen.dagoverrides || {}) };
+    if (samenstellingKeuze.length) overrides[datum] = { refs: samenstellingKeuze };
+    else delete overrides[datum];
+    samenstellenOpen = false;
+    await setInstelling('dagoverrides', overrides);
+    await rerender();
   });
 }

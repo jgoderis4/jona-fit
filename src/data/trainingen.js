@@ -1,65 +1,16 @@
 // Trainingsinhoud voor Jona Fit — 14-daagse cyclus.
-// Kettlebell = full-body kettlebell-routine (12 kg), buikspieren = military calisthenics.
+// Kettlebell = full-body kettlebell-routine (12 kg), buikspieren = abs & oblique set.
 // Elke oefening toont een stille demo-video + welke spieren.
 // videoId = YouTube-demo; bij embed-fout valt de kaart terug op de animatie.
 
 export const OEFENINGEN = {
-  // --- Buikspieren (military calisthenics) ---
-  beenheffen: {
-    naam: 'Beenheffen',
-    spieren: 'Onderbuik · heupbuigers',
-    techniek: 'Lig op je rug, druk de onderrug in de mat en laat de benen gecontroleerd zakken zonder de grond te raken.',
-    repsNormaal: '3 × 12', repsLicht: '3 × 8', demo: 'core',
-    videoQuery: 'lying leg raises form', videoId: 'HPXqFqBK728',
-  },
-  flutterkicks: {
-    naam: 'Flutter kicks',
-    spieren: 'Onderbuik · heupbuigers',
-    techniek: 'Benen gestrekt net boven de grond, wissel ze snel en klein af. Onderrug blijft tegen de mat.',
-    repsNormaal: '3 × 20 sec', repsLicht: '3 × 15 sec', demo: 'core',
-    videoQuery: 'flutter kicks exercise form', videoId: 'bfMYh_-o8qA',
-  },
-  bicycle: {
-    naam: 'Bicycle crunches',
-    spieren: 'Schuine buik · rechte buik',
-    techniek: 'Draai vanuit de borstkas elleboog naar tegenovergestelde knie; trek niet aan je nek.',
-    repsNormaal: '3 × 16', repsLicht: '3 × 12', demo: 'core',
-    videoQuery: 'bicycle crunches form', videoId: 'VaL7XWK3MVE',
-  },
-  vups: {
-    naam: 'V-ups',
-    spieren: 'Rechte buik (volledig)',
-    techniek: 'Breng handen en voeten tegelijk omhoog tot een V, zak gecontroleerd terug.',
-    repsNormaal: '3 × 10', repsLicht: '3 × 6', demo: 'core',
-    videoQuery: 'v-ups exercise form', videoId: 'IVT6jzZdxz0',
-  },
-  hollow: {
-    naam: 'Hollow body hold',
-    spieren: 'Diepe core (TVA)',
-    techniek: 'Onderrug in de mat, schouders en benen licht van de grond, lichaam in een ondiepe boot-vorm.',
-    repsNormaal: '3 × 25 sec', repsLicht: '3 × 15 sec', demo: 'hold',
-    videoQuery: 'hollow body hold form', videoId: '0yPin8hSc8o',
-  },
-  plank: {
-    naam: 'Plank',
-    spieren: 'Core-stabiliteit',
-    techniek: 'Onderarmen onder de schouders, bil- en buikspieren aanspannen, lichaam in één rechte lijn.',
-    repsNormaal: '3 × 40 sec', repsLicht: '3 × 25 sec', demo: 'hold',
-    videoQuery: 'forearm plank form', videoId: '3QZlgJ40LfU',
-  },
-  sideplank: {
-    naam: 'Side plank',
-    spieren: 'Schuine buik',
-    techniek: 'Op één onderarm, lichaam in een rechte lijn, heup hoog. Wissel van kant.',
-    repsNormaal: '2 × 25 sec p/zijde', repsLicht: '2 × 15 sec p/zijde', demo: 'hold',
-    videoQuery: 'side plank form', videoId: 'pitOuJxdyI0',
-  },
-  mountainclimbers: {
-    naam: 'Mountain climbers',
-    spieren: 'Core · conditie',
-    techniek: 'Vanuit een hoge plank knieën afwisselend snel naar de borst trekken; heupen laag.',
-    repsNormaal: '3 × 30 sec', repsLicht: '3 × 20 sec', demo: 'core',
-    videoQuery: 'mountain climbers form', videoId: 'hq_0YlyfqGM',
+  // --- Buikspieren (abs & obliques) ---
+  crunch: {
+    naam: 'Crunch',
+    spieren: 'Rechte buik (bovenbuik)',
+    techniek: 'Lig op je rug, knieën gebogen. Til je schouders van de grond met je buikspieren en zak gecontroleerd terug.',
+    repsNormaal: '3 × 20', repsLicht: '3 × 15', demo: 'core',
+    videoQuery: 'abdominal crunch form', videoId: 'qZq9bNk1owk',
   },
   reversecrunch: {
     naam: 'Reverse crunch',
@@ -68,19 +19,75 @@ export const OEFENINGEN = {
     repsNormaal: '3 × 14', repsLicht: '3 × 10', demo: 'core',
     videoQuery: 'reverse crunch form', videoId: '37XhZDLWtJM',
   },
-  deadbug: {
-    naam: 'Dead bug',
-    spieren: 'Diepe core (anti-extensie)',
-    techniek: 'Op je rug, strek tegengestelde arm en been uit terwijl de onderrug tegen de mat blijft.',
-    repsNormaal: '3 × 10 p/zijde', repsLicht: '3 × 7 p/zijde', demo: 'core',
-    videoQuery: 'dead bug exercise form', videoId: 'psOZS-sVDww',
+  beenheffen: {
+    naam: 'Beenheffen (leg raise)',
+    spieren: 'Onderbuik · heupbuigers',
+    techniek: 'Lig op je rug, benen gestrekt. Til ze omhoog en laat ze langzaam zakken zonder de grond te raken.',
+    repsNormaal: '3 × 12', repsLicht: '3 × 8', demo: 'core',
+    videoQuery: 'lying leg raises form', videoId: 'HPXqFqBK728',
+  },
+  hangingkneeraise: {
+    naam: 'Hanging knee raise',
+    spieren: 'Onderbuik · heupbuigers',
+    techniek: 'Hang aan een stang, breng de knieën gecontroleerd omhoog naar de borst zonder te zwaaien. (Optrekstang nodig.)',
+    repsNormaal: '3 × 12', repsLicht: '3 × 8', demo: 'core',
+    videoQuery: 'hanging knee raise form', videoId: 'O7iDA3ory-w',
+  },
+  bicycle: {
+    naam: 'Bicycle crunch',
+    spieren: 'Schuine buik · rechte buik',
+    techniek: 'Draai vanuit de borstkas elleboog naar tegenovergestelde knie; trek niet aan je nek.',
+    repsNormaal: '3 × 16', repsLicht: '3 × 12', demo: 'core',
+    videoQuery: 'bicycle crunches form', videoId: 'VaL7XWK3MVE',
   },
   russiantwist: {
     naam: 'Russian twist',
     spieren: 'Schuine buik',
-    techniek: 'Leun iets achterover, draai de romp van links naar rechts; houd de borst open.',
+    techniek: 'Leun iets achterover, draai de romp van links naar rechts (optioneel met kettlebell of dumbbell). Borst open.',
     repsNormaal: '3 × 20', repsLicht: '3 × 14', demo: 'core',
     videoQuery: 'russian twist form', videoId: '_0-9GTnmQZ4',
+  },
+  sideplank: {
+    naam: 'Side plank',
+    spieren: 'Schuine buik',
+    techniek: 'Op één onderarm, lichaam in een rechte lijn, heup hoog. Wissel van kant.',
+    repsNormaal: '2 × 25 sec p/zijde', repsLicht: '2 × 15 sec p/zijde', demo: 'hold',
+    videoQuery: 'side plank form', videoId: 'pitOuJxdyI0',
+  },
+  obliquecrunch: {
+    naam: 'Oblique crunch',
+    spieren: 'Schuine buik',
+    techniek: 'Breng je elleboog naar de knie aan dezelfde kant om de schuine buikspieren aan te spreken. Wissel van kant.',
+    repsNormaal: '3 × 16 p/zijde', repsLicht: '3 × 12 p/zijde', demo: 'core',
+    videoQuery: 'oblique crunch form', videoId: 'teZDcxypX54',
+  },
+  flutterkicks: {
+    naam: 'Flutter kicks',
+    spieren: 'Onderbuik · heupbuigers',
+    techniek: 'Benen gestrekt net boven de grond, wissel ze snel en klein af. Onderrug blijft tegen de mat.',
+    repsNormaal: '3 × 20 sec', repsLicht: '3 × 15 sec', demo: 'core',
+    videoQuery: 'flutter kicks exercise form', videoId: 'bfMYh_-o8qA',
+  },
+  plank: {
+    naam: 'Plank',
+    spieren: 'Core-stabiliteit',
+    techniek: 'Onderarmen onder de schouders, bil- en buikspieren aanspannen, lichaam in één rechte lijn.',
+    repsNormaal: '3 × 40 sec', repsLicht: '3 × 25 sec', demo: 'hold',
+    videoQuery: 'forearm plank form', videoId: '3QZlgJ40LfU',
+  },
+  mountainclimbers: {
+    naam: 'Mountain climbers',
+    spieren: 'Core · conditie',
+    techniek: 'Vanuit een hoge plank knieën afwisselend snel naar de borst trekken; heupen laag.',
+    repsNormaal: '3 × 30 sec', repsLicht: '3 × 20 sec', demo: 'core',
+    videoQuery: 'mountain climbers form', videoId: 'hq_0YlyfqGM',
+  },
+  woodchopper: {
+    naam: 'Woodchopper (dumbbell)',
+    spieren: 'Schuine buik · core',
+    techniek: 'Trek het gewicht diagonaal van hoog naar laag over je lichaam, draai vanuit de romp. Wissel van kant.',
+    repsNormaal: '3 × 12 p/zijde', repsLicht: '3 × 10 p/zijde', demo: 'row',
+    videoQuery: 'dumbbell woodchopper form', videoId: 'Rf-2l8Z40dg',
   },
 
   // --- Kettlebell (full body, 12 kg) ---
@@ -166,13 +173,13 @@ function blok(titel, duurLabel, rondes, refs) {
 export const CYCLUS = [
   { dag: 1, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['beenheffen', 'bicycle']), blok('Kettlebell', '8 min', 3, ['swing', 'gobletsquat'])] },
+    blokken: [blok('Buikspieren', '7 min', 3, ['crunch', 'bicycle']), blok('Kettlebell', '8 min', 3, ['swing', 'gobletsquat'])] },
   { dag: 2, type: 'kettlebell', titel: 'Kettlebell — full body', duurMin: 18,
     materiaal: ['Kettlebell 12 kg'],
     blokken: [blok('Kettlebell-circuit', '14 min', 3, ['swing', 'gobletsquat', 'row', 'overheadpress'])] },
   { dag: 3, type: 'core', titel: 'Buikspieren', duurMin: 16,
     materiaal: ['Mat'],
-    blokken: [blok('Core', '12 min', 3, ['beenheffen', 'vups', 'hollow', 'plank'])] },
+    blokken: [blok('Core', '12 min', 3, ['crunch', 'beenheffen', 'obliquecrunch', 'plank'])] },
   { dag: 4, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
     blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'bicycle']), blok('Kettlebell', '8 min', 3, ['deadlift', 'row'])] },
@@ -187,16 +194,16 @@ export const CYCLUS = [
     blokken: [blok('Core', '12 min', 3, ['reversecrunch', 'bicycle', 'sideplank', 'mountainclimbers'])] },
   { dag: 8, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['vups', 'russiantwist']), blok('Kettlebell', '8 min', 3, ['swing', 'overheadpress'])] },
+    blokken: [blok('Buikspieren', '7 min', 3, ['crunch', 'russiantwist']), blok('Kettlebell', '8 min', 3, ['swing', 'overheadpress'])] },
   { dag: 9, type: 'kettlebell', titel: 'Kettlebell — benen & armen', duurMin: 18,
     materiaal: ['Kettlebell 12 kg'],
     blokken: [blok('Kettlebell-circuit', '14 min', 3, ['gobletsquat', 'sumosquat', 'curl', 'tricepext'])] },
   { dag: 10, type: 'herstel', titel: 'Herstel & mobiliteit', duurMin: 12,
     materiaal: ['Mat'],
-    blokken: [blok('Rustig bewegen', '10 min', 1, ['deadbug'])] },
+    blokken: [blok('Rustig bewegen', '10 min', 1, ['plank'])] },
   { dag: 11, type: 'core', titel: 'Buikspieren', duurMin: 16,
     materiaal: ['Mat'],
-    blokken: [blok('Core', '12 min', 3, ['beenheffen', 'hollow', 'bicycle', 'plank'])] },
+    blokken: [blok('Core', '12 min', 3, ['beenheffen', 'flutterkicks', 'bicycle', 'plank'])] },
   { dag: 12, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
     blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'reversecrunch']), blok('Kettlebell', '8 min', 3, ['swing', 'halo'])] },
@@ -205,7 +212,7 @@ export const CYCLUS = [
     blokken: [blok('Kettlebell-circuit', '14 min', 3, ['row', 'overheadpress', 'reverselunge', 'tricepext'])] },
   { dag: 14, type: 'core', titel: 'Buikspieren — afsluiter', duurMin: 16,
     materiaal: ['Mat'],
-    blokken: [blok('Core', '12 min', 3, ['vups', 'bicycle', 'sideplank', 'deadbug'])] },
+    blokken: [blok('Core', '12 min', 3, ['crunch', 'bicycle', 'sideplank', 'woodchopper'])] },
 ].map((s) => ({ ...s, opwarming: OPWARMING, afsluiting: AFSLUITING }));
 
 export function sessieVoorDag(cyclusDag) {
@@ -214,8 +221,8 @@ export function sessieVoorDag(cyclusDag) {
 
 // Categorie per oefening (voor de oefeningenbibliotheek).
 const BUIK_OEFENINGEN = new Set([
-  'beenheffen', 'flutterkicks', 'bicycle', 'vups', 'hollow', 'plank',
-  'sideplank', 'mountainclimbers', 'reversecrunch', 'deadbug', 'russiantwist',
+  'crunch', 'reversecrunch', 'beenheffen', 'hangingkneeraise', 'bicycle', 'russiantwist',
+  'sideplank', 'obliquecrunch', 'flutterkicks', 'plank', 'mountainclimbers', 'woodchopper',
 ]);
 
 export function categorieVan(ref) {
@@ -223,6 +230,6 @@ export function categorieVan(ref) {
 }
 
 export const CATEGORIE_LABEL = {
-  buik: 'Buikspieren · calisthenics',
+  buik: 'Buikspieren · abs & obliques',
   boven: 'Kettlebell · full body',
 };

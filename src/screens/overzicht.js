@@ -333,9 +333,9 @@ export function render(state) {
 
     ${stappenGrafiek(state)}
 
-    ${mijlpalen(state)}
-
     ${trainingskalender(state)}
+
+    ${mijlpalen(state)}
 
     <section aria-label="Eerdere registraties" class="flex flex-col gap-gutter-sm">
       <div class="flex items-center justify-between px-gutter-xs">

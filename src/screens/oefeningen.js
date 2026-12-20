@@ -74,7 +74,7 @@ function toevoegForm() {
       <label class="flex flex-col gap-gutter-xs">
         <span class="font-label text-label-sm text-on-surface-variant">Categorie</span>
         <select name="categorie" class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
-          <option value="boven">Bovenlichaam · kettlebell</option>
+          <option value="boven">Kettlebell · full body</option>
           <option value="buik">Buikspieren · calisthenics</option>
         </select>
       </label>

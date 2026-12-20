@@ -1,7 +1,7 @@
 // Trainingsinhoud voor Jona Fit — 14-daagse cyclus.
-// Bovenlichaam = kettlebell 12 kg (dumbbell 8 kg als lichter), buikspieren = military calisthenics.
-// Elke oefening toont een stille demo-video (hoe uitvoeren) + welke spieren.
-// videoId = YouTube-demo; bij embed-fout valt de kaart automatisch terug op de animatie.
+// Kettlebell = full-body kettlebell-routine (12 kg), buikspieren = military calisthenics.
+// Elke oefening toont een stille demo-video + welke spieren.
+// videoId = YouTube-demo; bij embed-fout valt de kaart terug op de animatie.
 
 export const OEFENINGEN = {
   // --- Buikspieren (military calisthenics) ---
@@ -83,81 +83,81 @@ export const OEFENINGEN = {
     videoQuery: 'russian twist form', videoId: '_0-9GTnmQZ4',
   },
 
-  // --- Bovenlichaam (kettlebell 12 kg / dumbbell 8 kg) ---
-  gorillarow: {
-    naam: 'Kettlebell gorilla row',
-    spieren: 'Rug (lats, rhomboïden) · biceps',
-    techniek: 'Rechte rug, trek de kettlebell naar je heup en knijp het schouderblad kort samen.',
-    repsNormaal: '3 × 10 p/arm', repsLicht: '3 × 8 p/arm (8 kg)', demo: 'row',
-    videoQuery: 'single arm kettlebell row form', videoId: 'uQZZdGF16KQ',
+  // --- Kettlebell (full body, 12 kg) ---
+  swing: {
+    naam: 'Kettlebell swing',
+    spieren: 'Bilspieren · hamstrings · rug · core',
+    techniek: 'Scharnier vanuit de heup (geen squat) en laat de bel met heupkracht naar schouderhoogte zwaaien. Rug neutraal.',
+    repsNormaal: '3 × 15', repsLicht: '3 × 12', demo: 'row',
+    videoQuery: 'kettlebell swing form', videoId: 'B_x0tp3HIbk',
   },
-  floorpress: {
-    naam: 'Kettlebell floor press',
-    spieren: 'Borst · triceps · voorste schouder',
-    techniek: 'Lig op je rug, duw de bel recht omhoog; elleboog licht naar binnen, pols recht.',
-    repsNormaal: '3 × 10 p/arm', repsLicht: '3 × 8 p/arm (8 kg)', demo: 'press',
-    videoQuery: 'kettlebell floor press form', videoId: 'yXstm050X84',
+  gobletsquat: {
+    naam: 'Kettlebell goblet squat',
+    spieren: 'Quadriceps · bilspieren · core',
+    techniek: 'Houd de bel tegen je borst, zak diep met de borst omhoog en duw door de hielen omhoog.',
+    repsNormaal: '3 × 12', repsLicht: '3 × 10', demo: 'press',
+    videoQuery: 'kettlebell goblet squat form', videoId: 'bOSuODsyd6g',
+  },
+  deadlift: {
+    naam: 'Kettlebell deadlift',
+    spieren: 'Hamstrings · bilspieren · onderrug',
+    techniek: 'Scharnier in de heupen, rug recht, voel de rek in de hamstrings en kom op door de heupen te strekken.',
+    repsNormaal: '3 × 12', repsLicht: '3 × 10', demo: 'row',
+    videoQuery: 'kettlebell deadlift form', videoId: 'OdCTnBKwVaw',
+  },
+  row: {
+    naam: 'Kettlebell row (één arm)',
+    spieren: 'Rug (lats, rhomboïden) · biceps',
+    techniek: 'Scharnier voorover met rechte rug, trek de bel naar je heup en knijp het schouderblad kort samen. Wissel van arm.',
+    repsNormaal: '3 × 10 p/arm', repsLicht: '3 × 8 p/arm', demo: 'row',
+    videoQuery: 'single arm kettlebell row form', videoId: 'uQZZdGF16KQ',
   },
   overheadpress: {
     naam: 'Kettlebell overhead press',
     spieren: 'Schouders · triceps',
-    techniek: 'Vanuit de rack-positie recht omhoog drukken; ribben laag, bil aanspannen.',
-    repsNormaal: '3 × 8 p/arm', repsLicht: '3 × 6 p/arm (8 kg)', demo: 'press',
-    videoQuery: 'kettlebell strict press form', videoId: 'bqDq1RXrTGg',
+    techniek: 'Vanuit de rack-positie recht omhoog drukken tot volledige strekking; ribben laag, bil aanspannen. Zak traag.',
+    repsNormaal: '3 × 10 p/arm', repsLicht: '3 × 8 p/arm', demo: 'press',
+    videoQuery: 'kettlebell overhead press form', videoId: 'bqDq1RXrTGg',
   },
-  highpull: {
-    naam: 'Kettlebell high pull',
-    spieren: 'Bovenrug · achterste schouder · traps',
-    techniek: 'Explosief vanuit de heup, elleboog hoog en naar achter; bel blijft dicht bij het lichaam.',
-    repsNormaal: '3 × 10 p/arm', repsLicht: '3 × 8 p/arm', demo: 'row',
-    videoQuery: 'kettlebell high pull form', videoId: 'dE35_WQEfng',
+  reverselunge: {
+    naam: 'Kettlebell reverse lunge',
+    spieren: 'Quadriceps · bilspieren',
+    techniek: 'Bel in goblet-houding, stap gecontroleerd naar achter tot de achterste knie bijna de grond raakt, duw terug omhoog.',
+    repsNormaal: '3 × 10 p/been', repsLicht: '3 × 8 p/been', demo: 'press',
+    videoQuery: 'kettlebell reverse lunge form', videoId: 'U80X36HHYRs',
   },
-  pullover: {
-    naam: 'Kettlebell pullover',
-    spieren: 'Lats · borst · serratus',
-    techniek: 'Op je rug, armen licht gebogen, breng de bel in een boog achter het hoofd en terug.',
-    repsNormaal: '3 × 12', repsLicht: '3 × 10 (8 kg)', demo: 'press',
-    videoQuery: 'dumbbell pullover form', videoId: 'xNLbJhrjNcQ',
-  },
-  renegaderow: {
-    naam: 'Renegade row',
-    spieren: 'Rug · core (anti-rotatie)',
-    techniek: 'Vanuit plank-positie afwisselend roeien; houd de heupen vlak, draai niet mee.',
-    repsNormaal: '3 × 8 p/arm', repsLicht: '3 × 6 p/arm', demo: 'row',
-    videoQuery: 'renegade row form', videoId: 'iuRRj6_Bqlg',
+  sumosquat: {
+    naam: 'Kettlebell sumo squat',
+    spieren: 'Binnendij · bilspieren · quadriceps',
+    techniek: 'Brede stand, tenen iets naar buiten, bel laag tussen de benen. Zak diep met rechte rug en knijp de bil bovenaan.',
+    repsNormaal: '3 × 12', repsLicht: '3 × 10', demo: 'press',
+    videoQuery: 'kettlebell sumo squat form', videoId: 'WepILpVDm4Y',
   },
   halo: {
     naam: 'Kettlebell halo',
     spieren: 'Schouders · bovenrug · core',
-    techniek: 'Beweeg de bel rustig in een cirkel rond je hoofd; romp blijft stil.',
+    techniek: 'Beweeg de bel rustig in een cirkel rond je hoofd, dicht bij het hoofd; romp blijft stil. Wissel van richting.',
     repsNormaal: '3 × 8 p/richting', repsLicht: '3 × 6', demo: 'press',
     videoQuery: 'kettlebell halo form', videoId: 'z8f3M4xImto',
   },
-  pushup: {
-    naam: 'Push-up',
-    spieren: 'Borst · triceps · core',
-    techniek: 'Lichaam in één lijn, zak tot de borst net boven de grond, duw krachtig omhoog.',
-    repsNormaal: '3 × 12', repsLicht: '3 × 8 (op knieën)', demo: 'press',
-    videoQuery: 'push up proper form', videoId: 'mECzqUIDWfU',
-  },
   curl: {
-    naam: 'Dumbbell bicep curl',
+    naam: 'Kettlebell bicep curl',
     spieren: 'Biceps',
-    techniek: 'Ellebogen langs het lichaam, krul gecontroleerd omhoog, laat langzaam zakken.',
+    techniek: 'Ellebogen langs het lichaam, krul de bel gecontroleerd omhoog, knijp bovenaan en laat langzaam zakken.',
     repsNormaal: '3 × 12', repsLicht: '3 × 10', demo: 'row',
-    videoQuery: 'dumbbell bicep curl form', videoId: 'bnMLooFV4yY',
+    videoQuery: 'kettlebell bicep curl form', videoId: 'bnMLooFV4yY',
   },
-  lateralraise: {
-    naam: 'Dumbbell lateral raise',
-    spieren: 'Zijkant schouder',
-    techniek: 'Armen licht gebogen, hef zijwaarts tot schouderhoogte, zak rustig terug.',
-    repsNormaal: '3 × 14', repsLicht: '3 × 10', demo: 'press',
-    videoQuery: 'dumbbell lateral raise form', videoId: 'Y29xKcze8Ik',
+  tricepext: {
+    naam: 'Kettlebell tricep extension',
+    spieren: 'Triceps',
+    techniek: 'Bel met beide handen overhead, bovenarmen stil, laat de bel achter het hoofd zakken en strek weer omhoog.',
+    repsNormaal: '3 × 12', repsLicht: '3 × 10', demo: 'press',
+    videoQuery: 'kettlebell overhead tricep extension form', videoId: 'DBiDUQJTo6A',
   },
 };
 
-const OPWARMING = 'Schoudercirkels & cat-cow — maak bovenrug en schouders rustig warm op de mat.';
-const AFSLUITING = 'Cobra stretch voor de buikspieren en rustige neusademhaling.';
+const OPWARMING = 'Schoudercirkels & cat-cow — maak bovenrug, schouders en heupen rustig warm.';
+const AFSLUITING = 'Rustige stretch (hamstrings + cobra) en diepe neusademhaling.';
 
 function blok(titel, duurLabel, rondes, refs) {
   return { titel, duurLabel, rondes, refs };
@@ -166,31 +166,31 @@ function blok(titel, duurLabel, rondes, refs) {
 export const CYCLUS = [
   { dag: 1, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['beenheffen', 'bicycle']), blok('Bovenlichaam', '6 min', 3, ['gorillarow', 'floorpress'])] },
-  { dag: 2, type: 'kettlebell', titel: 'Bovenlichaam — kettlebell', duurMin: 18,
-    materiaal: ['Kettlebell 12 kg', 'Dumbbell 8 kg'],
-    blokken: [blok('Druk & trek', '13 min', 3, ['overheadpress', 'highpull', 'pullover', 'curl'])] },
+    blokken: [blok('Buikspieren', '7 min', 3, ['beenheffen', 'bicycle']), blok('Kettlebell', '8 min', 3, ['swing', 'gobletsquat'])] },
+  { dag: 2, type: 'kettlebell', titel: 'Kettlebell — full body', duurMin: 18,
+    materiaal: ['Kettlebell 12 kg'],
+    blokken: [blok('Kettlebell-circuit', '14 min', 3, ['swing', 'gobletsquat', 'row', 'overheadpress'])] },
   { dag: 3, type: 'core', titel: 'Buikspieren', duurMin: 16,
     materiaal: ['Mat'],
     blokken: [blok('Core', '12 min', 3, ['beenheffen', 'vups', 'hollow', 'plank'])] },
   { dag: 4, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
-    materiaal: ['Mat', 'Kettlebell 12 kg', 'Dumbbell 8 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'bicycle']), blok('Bovenlichaam', '6 min', 3, ['gorillarow', 'floorpress'])] },
+    materiaal: ['Mat', 'Kettlebell 12 kg'],
+    blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'bicycle']), blok('Kettlebell', '8 min', 3, ['deadlift', 'row'])] },
   { dag: 5, type: 'herstel', titel: 'Herstel & mobiliteit', duurMin: 12,
     materiaal: ['Mat'],
     blokken: [blok('Rustig bewegen', '10 min', 1, ['plank'])] },
-  { dag: 6, type: 'kettlebell', titel: 'Bovenlichaam — kettlebell', duurMin: 18,
-    materiaal: ['Kettlebell 12 kg', 'Mat'],
-    blokken: [blok('Rug & schouders', '14 min', 3, ['gorillarow', 'overheadpress', 'halo', 'pushup'])] },
+  { dag: 6, type: 'kettlebell', titel: 'Kettlebell — full body', duurMin: 18,
+    materiaal: ['Kettlebell 12 kg'],
+    blokken: [blok('Kettlebell-circuit', '14 min', 3, ['deadlift', 'reverselunge', 'row', 'halo'])] },
   { dag: 7, type: 'core', titel: 'Buikspieren', duurMin: 16,
     materiaal: ['Mat'],
     blokken: [blok('Core', '12 min', 3, ['reversecrunch', 'bicycle', 'sideplank', 'mountainclimbers'])] },
   { dag: 8, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['vups', 'russiantwist']), blok('Bovenlichaam', '6 min', 3, ['highpull', 'floorpress'])] },
-  { dag: 9, type: 'kettlebell', titel: 'Bovenlichaam — kettlebell', duurMin: 18,
-    materiaal: ['Kettlebell 12 kg', 'Dumbbell 8 kg', 'Mat'],
-    blokken: [blok('Volledig bovenlichaam', '14 min', 3, ['renegaderow', 'pullover', 'overheadpress', 'lateralraise'])] },
+    blokken: [blok('Buikspieren', '7 min', 3, ['vups', 'russiantwist']), blok('Kettlebell', '8 min', 3, ['swing', 'overheadpress'])] },
+  { dag: 9, type: 'kettlebell', titel: 'Kettlebell — benen & armen', duurMin: 18,
+    materiaal: ['Kettlebell 12 kg'],
+    blokken: [blok('Kettlebell-circuit', '14 min', 3, ['gobletsquat', 'sumosquat', 'curl', 'tricepext'])] },
   { dag: 10, type: 'herstel', titel: 'Herstel & mobiliteit', duurMin: 12,
     materiaal: ['Mat'],
     blokken: [blok('Rustig bewegen', '10 min', 1, ['deadbug'])] },
@@ -199,10 +199,10 @@ export const CYCLUS = [
     blokken: [blok('Core', '12 min', 3, ['beenheffen', 'hollow', 'bicycle', 'plank'])] },
   { dag: 12, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
-    blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'reversecrunch']), blok('Bovenlichaam', '6 min', 3, ['gorillarow', 'halo'])] },
-  { dag: 13, type: 'kettlebell', titel: 'Bovenlichaam — kettlebell', duurMin: 18,
-    materiaal: ['Kettlebell 12 kg', 'Dumbbell 8 kg'],
-    blokken: [blok('Druk & trek', '13 min', 3, ['floorpress', 'highpull', 'pullover', 'curl'])] },
+    blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'reversecrunch']), blok('Kettlebell', '8 min', 3, ['swing', 'halo'])] },
+  { dag: 13, type: 'kettlebell', titel: 'Kettlebell — full body', duurMin: 18,
+    materiaal: ['Kettlebell 12 kg'],
+    blokken: [blok('Kettlebell-circuit', '14 min', 3, ['row', 'overheadpress', 'reverselunge', 'tricepext'])] },
   { dag: 14, type: 'core', titel: 'Buikspieren — afsluiter', duurMin: 16,
     materiaal: ['Mat'],
     blokken: [blok('Core', '12 min', 3, ['vups', 'bicycle', 'sideplank', 'deadbug'])] },
@@ -224,6 +224,5 @@ export function categorieVan(ref) {
 
 export const CATEGORIE_LABEL = {
   buik: 'Buikspieren · calisthenics',
-  boven: 'Bovenlichaam · kettlebell',
+  boven: 'Kettlebell · full body',
 };
-

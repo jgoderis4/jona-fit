@@ -6,3 +6,6 @@ dev-dist/
 
 # Grote bron-/referentiebestanden buiten versiebeheer
 stitch_project_visualizer.zip
+
+# Local Netlify folder
+.netlify

@@ -1,5 +1,5 @@
-// Genereert de PWA-iconen zonder externe dependencies.
-// Volt-limoen afgeronde vierkant (#CCFF80) met een donkere bliksem (#213600).
+// Genereert het Jona Fit-logo (kettlebell + bliksem) als PWA-iconen + favicon.
+// Geen externe dependencies — pure PNG-encoder via ingebouwde zlib.
 import zlib from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,11 +7,10 @@ import path from 'node:path';
 const OUT = path.resolve(process.cwd(), 'public/icons');
 fs.mkdirSync(OUT, { recursive: true });
 
-const SURFACE = [0x10, 0x14, 0x18];
-const PRIMARY = [0xcc, 0xff, 0x80];
-const ON_PRIMARY = [0x21, 0x36, 0x00];
+const PRIMARY = [0xcc, 0xff, 0x80]; // volt-limoen (achtergrond)
+const DARK = [0x1f, 0x33, 0x00];    // donker (kettlebell)
 
-// CRC32 voor PNG-chunks
+// --- PNG-encoder ----------------------------------------------------------
 const crcTable = (() => {
   const t = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
@@ -21,99 +20,84 @@ const crcTable = (() => {
   }
   return t;
 })();
-function crc32(buf) {
+const crc32 = (buf) => {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;
-}
+};
 function chunk(type, data) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length, 0);
-  const typeBuf = Buffer.from(type, 'ascii');
-  const body = Buffer.concat([typeBuf, data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(body), 0);
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body), 0);
   return Buffer.concat([len, body, crc]);
 }
 
-// Afgeronde-vierkant test
-function inRoundedRect(x, y, size, radius, inset) {
-  const min = inset;
-  const max = size - inset;
+// --- Vorm-helpers (genormaliseerde coördinaten 0..1) ----------------------
+function inRoundedRect(x, y, radius, inset) {
+  const min = inset, max = 1 - inset, r = radius;
   if (x < min || x >= max || y < min || y >= max) return false;
-  const r = radius;
-  const corners = [
-    [min + r, min + r],
-    [max - r, min + r],
-    [min + r, max - r],
-    [max - r, max - r],
-  ];
-  const inCornerBox =
-    (x < min + r || x > max - r) && (y < min + r || y > max - r);
-  if (!inCornerBox) return true;
-  // dichtstbijzijnde hoek
-  let cx = x < min + r ? corners[0][0] : corners[1][0];
-  let cy = y < min + r ? corners[0][1] : corners[2][1];
+  const nearX = x < min + r || x > max - r;
+  const nearY = y < min + r || y > max - r;
+  if (!(nearX && nearY)) return true;
+  const cx = x < min + r ? min + r : max - r;
+  const cy = y < min + r ? min + r : max - r;
   return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
 }
+const dist = (x, y, cx, cy) => Math.hypot(x - cx, y - cy);
 
-// Bliksem-polygoon (genormaliseerd op 0..1), geschaald naar canvas
 function pointInPolygon(px, py, poly) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const xi = poly[i][0], yi = poly[i][1];
-    const xj = poly[j][0], yj = poly[j][1];
-    const intersect = yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi;
-    if (intersect) inside = !inside;
+    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
   }
   return inside;
 }
 
-function makePng(size, { maskable }) {
-  const radius = maskable ? size * 0.5 : size * 0.22; // maskable = bijna rond safe-zone
-  const inset = maskable ? 0 : Math.round(size * 0.06);
-  const bolt = [
-    [0.56, 0.08], [0.34, 0.54], [0.48, 0.54], [0.42, 0.92],
-    [0.68, 0.42], [0.53, 0.42], [0.62, 0.08],
-  ].map(([x, y]) => [x * size, y * size]);
+// Kettlebell-onderdelen
+const BALL = { cx: 0.5, cy: 0.62, r: 0.255 };
+const HANDLE = { cx: 0.5, cy: 0.40, outer: 0.19, inner: 0.112 };
+// Bliksem (lokale coörd 0..1), gemapt in de bal
+const BOLT_LOCAL = [
+  [0.60, 0.00], [0.18, 0.56], [0.46, 0.56], [0.34, 1.00],
+  [0.86, 0.40], [0.56, 0.40], [0.74, 0.00],
+];
+const BOLT = BOLT_LOCAL.map(([lx, ly]) => [0.40 + lx * 0.20, 0.44 + ly * 0.36]);
 
+function inKettlebell(x, y) {
+  if (dist(x, y, BALL.cx, BALL.cy) <= BALL.r) return true;
+  // Handvat: bovenste helft van een ring
+  const d = dist(x, y, HANDLE.cx, HANDLE.cy);
+  if (d <= HANDLE.outer && d >= HANDLE.inner && y <= HANDLE.cy + 0.03) return true;
+  return false;
+}
+
+// --- Pixelrender ----------------------------------------------------------
+function makePng(size, { maskable }) {
+  const radius = maskable ? 0.5 : 0.22;
+  const inset = maskable ? 0 : 0.06;
   const raw = Buffer.alloc((size * 4 + 1) * size);
   let p = 0;
-  for (let y = 0; y < size; y++) {
+  for (let yy = 0; yy < size; yy++) {
     raw[p++] = 0; // filter: none
-    for (let x = 0; x < size; x++) {
-      let col;
-      let a = 255;
-      const inTile = inRoundedRect(x + 0.5, y + 0.5, size, radius, inset);
-      if (!inTile) {
-        col = SURFACE;
-        a = maskable ? 255 : 0; // transparant buiten tegel (behalve maskable)
-        if (maskable) col = SURFACE;
-      } else if (pointInPolygon(x + 0.5, y + 0.5, bolt)) {
-        col = ON_PRIMARY;
+    for (let xx = 0; xx < size; xx++) {
+      const x = (xx + 0.5) / size, y = (yy + 0.5) / size;
+      let col, a = 255;
+      const inTile = inRoundedRect(x, y, radius, inset);
+      if (!inTile) { col = PRIMARY; a = 0; }
+      else if (inKettlebell(x, y) && !(dist(x, y, BALL.cx, BALL.cy) <= BALL.r && pointInPolygon(x, y, BOLT))) {
+        col = DARK;
       } else {
         col = PRIMARY;
       }
-      raw[p++] = col[0];
-      raw[p++] = col[1];
-      raw[p++] = col[2];
-      raw[p++] = a;
+      raw[p++] = col[0]; raw[p++] = col[1]; raw[p++] = col[2]; raw[p++] = a;
     }
   }
-
   const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
-  const idat = zlib.deflateSync(raw, { level: 9 });
-  return Buffer.concat([
-    sig,
-    chunk('IHDR', ihdr),
-    chunk('IDAT', idat),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
+  ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4);
+  ihdr[8] = 8; ihdr[9] = 6; // 8-bit RGBA
+  return Buffer.concat([sig, chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
 const targets = [
@@ -121,6 +105,7 @@ const targets = [
   ['icon-512.png', 512, { maskable: false }],
   ['icon-512-maskable.png', 512, { maskable: true }],
   ['apple-touch-icon.png', 180, { maskable: true }],
+  ['favicon-32.png', 32, { maskable: false }],
 ];
 for (const [name, size, opts] of targets) {
   fs.writeFileSync(path.join(OUT, name), makePng(size, opts));

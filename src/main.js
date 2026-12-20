@@ -30,9 +30,7 @@ function renderHeader(state) {
   return `
     <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md safe-top">
       <div class="flex items-center gap-gutter-md">
-        <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span>
-        </div>
+        <img src="icons/icon-192.png" alt="Jona Fit logo" class="w-9 h-9 rounded-md" />
         <div>
           <h1 class="font-headline text-headline-md text-on-surface">Jona Fit</h1>
           <p class="font-label text-label-sm text-on-surface-variant">Cyclus dag ${state.cyclusDag} van ${state.cyclusLengte}</p>

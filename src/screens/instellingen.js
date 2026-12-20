@@ -98,7 +98,12 @@ export function render(state) {
       </header>
       <label class="flex flex-col gap-gutter-xs">
         <span class="font-label text-label-sm text-on-surface-variant">YouTube API-sleutel</span>
-        <input id="input-yt-key" type="text" value="${i.youtubeApiKey ? i.youtubeApiKey : ''}" placeholder="AIza…" autocomplete="off" spellcheck="false" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-mono text-mono-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
+        <div class="relative flex items-center">
+          <input id="input-yt-key" type="password" value="${i.youtubeApiKey ? i.youtubeApiKey : ''}" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md pl-gutter-md pr-11 py-gutter-sm font-mono text-mono-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
+          <button id="btn-yt-key-toon" type="button" aria-label="Sleutel tonen" class="absolute right-gutter-sm inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+          </button>
+        </div>
       </label>
       <div class="flex items-center justify-between gap-gutter-sm">
         <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" class="font-label text-label-sm text-primary">Sleutel aanmaken ↗</a>
@@ -197,6 +202,11 @@ export function init(root, { state, rerender }) {
   // YouTube API-sleutel
   const ytKeyInput = root.querySelector('#input-yt-key');
   const ytKeyFb = root.querySelector('#yt-key-feedback');
+  root.querySelector('#btn-yt-key-toon')?.addEventListener('click', (e) => {
+    const toon = ytKeyInput.type === 'password';
+    ytKeyInput.type = toon ? 'text' : 'password';
+    e.currentTarget.querySelector('.material-symbols-outlined').textContent = toon ? 'visibility_off' : 'visibility';
+  });
   root.querySelector('#btn-yt-key')?.addEventListener('click', async () => {
     await setInstelling('youtubeApiKey', ytKeyInput.value.trim());
     ytKeyFb.hidden = false;

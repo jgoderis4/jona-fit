@@ -1,13 +1,14 @@
 // Overzicht (home) — Fase 1: gekoppeld aan IndexedDB (echte opslag).
 import {
   vandaagISO, dagLabel, formatGewicht, formatStappen,
-  parseGewicht, parseStappen, cyclusDag, parseISO, toISO,
+  parseGewicht, parseStappen, cyclusDag,
 } from '../data/model.js';
-import { patchDag, verwijderDag } from '../data/db.js';
+import { patchDag, verwijderDag, setInstelling } from '../data/db.js';
 import { sessieVoorDag, sessieFocus } from '../data/trainingen.js';
 
 // Welke dag wordt in het formulier bewerkt (null = vandaag).
 let bewerkDatum = null;
+let kalenderSelectie = null; // gekozen dag in de kalender (null = vandaag)
 
 function formatDelta(delta) {
   if (delta == null) return null;
@@ -148,8 +149,6 @@ export function render(state) {
       </footer>
     </article>
 
-    ${komendeTrainingen(state)}
-
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
       <header class="flex items-center justify-between gap-gutter-sm">
         <div>
@@ -249,38 +248,22 @@ function dagQuote(state) {
     </article>`;
 }
 
-const WEEKDAG_NAMEN = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
+const PRIO_OPTIES = [
+  ['', 'Gebalanceerd'],
+  ['buik', '+ Buik'],
+  ['cali', '+ Calisthenics'],
+  ['boven', '+ Kettlebell'],
+];
 
-function komendeTrainingen(state) {
-  const start = state.instellingen.cyclusStart || state.vandaagISO;
-  const basis = parseISO(state.vandaagISO);
-  const rijen = [];
-  for (let i = 1; i <= 5; i++) {
-    const d = new Date(basis);
-    d.setDate(basis.getDate() + i);
-    const iso = toISO(d);
-    const cd = cyclusDag(start, iso);
-    const sessie = sessieVoorDag(cd);
-    const label = i === 1 ? 'Morgen' : i === 2 ? 'Overmorgen' : WEEKDAG_NAMEN[d.getDay()];
-    const herstel = sessie.type === 'herstel';
-    rijen.push(`
-      <div class="flex items-center justify-between gap-gutter-md bg-surface-container-low rounded-lg px-gutter-lg py-gutter-md border border-outline-variant">
-        <div class="flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-lg text-on-surface">${label} · dag ${cd}</span>
-          <span class="font-body text-body-md text-on-surface-variant">${sessie.titel}</span>
-          <span class="font-label text-label-sm text-primary">${sessieFocus(sessie)}</span>
-        </div>
-        <span class="material-symbols-outlined ${herstel ? 'text-outline' : 'text-primary'} text-title-md" aria-hidden="true">${herstel ? 'bedtime' : 'fitness_center'}</span>
-      </div>`);
-  }
-  return `
-    <section aria-label="Komende trainingen" class="flex flex-col gap-gutter-sm">
-      <div class="flex items-center justify-between px-gutter-xs">
-        <h2 class="font-title text-title-md text-on-surface">Komende trainingen</h2>
-        <span class="font-label text-label-sm text-on-surface-variant">Volgende 5 dagen</span>
-      </div>
-      <div class="flex flex-col gap-gutter-sm">${rijen.join('')}</div>
-    </section>`;
+function statusBadge(soort) {
+  const stijl = {
+    voltooid: 'bg-success-container text-on-success-container',
+    vandaag: 'bg-surface-container-high text-primary',
+    gemist: 'bg-error-container/60 text-on-error-container',
+    gepland: 'bg-surface-container-high text-on-surface-variant',
+  };
+  const tekst = { voltooid: 'Voltooid', vandaag: 'Vandaag', gemist: 'Gemist', gepland: 'Gepland' };
+  return `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${stijl[soort]}">${tekst[soort]}</span>`;
 }
 
 function trainingskalender(state) {
@@ -302,6 +285,7 @@ function trainingskalender(state) {
   const koppen = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']
     .map((d) => `<span class="text-center font-label text-label-sm text-on-surface-variant">${d}</span>`).join('');
 
+  const geselecteerd = kalenderSelectie || state.vandaagISO;
   const cellen = [];
   for (let i = 0; i < eersteWeekdag; i++) cellen.push('<span></span>');
   for (let dag = 1; dag <= dagenInMaand; dag++) {
@@ -312,9 +296,38 @@ function trainingskalender(state) {
     let cls = 'bg-surface-container-low text-on-surface-variant'; // toekomst / vóór start
     if (gedaan) cls = 'bg-success-container text-on-success-container';
     else if (isVerleden && datum >= start) cls = 'bg-error-container/50 text-on-error-container';
-    const ring = isVandaag ? ' ring-2 ring-primary' : '';
-    cellen.push(`<span class="aspect-square flex items-center justify-center rounded-md font-mono text-mono-sm tabular-nums ${cls}${ring}">${dag}</span>`);
+    const ring = datum === geselecteerd ? ' ring-2 ring-primary' : isVandaag ? ' ring-1 ring-outline' : '';
+    cellen.push(`<button type="button" data-kaldag="${datum}" class="aspect-square flex items-center justify-center rounded-md font-mono text-mono-sm tabular-nums ${cls}${ring}">${dag}</button>`);
   }
+
+  // Detailpaneel voor de gekozen dag
+  const cd = cyclusDag(start, geselecteerd);
+  const sessieSel = sessieVoorDag(cd);
+  const gedaanSel = voltooid.has(geselecteerd);
+  let soort = 'gepland';
+  if (gedaanSel) soort = 'voltooid';
+  else if (geselecteerd === state.vandaagISO) soort = 'vandaag';
+  else if (geselecteerd < state.vandaagISO && geselecteerd >= start) soort = 'gemist';
+  const herstelSel = sessieSel.type === 'herstel';
+  const detail = `
+    <div class="bg-surface-container-low rounded-lg p-gutter-lg border border-outline-variant flex items-start justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-on-surface-variant">${dagLabel(geselecteerd, state.vandaagISO)} · dag ${cd}</span>
+        <span class="font-title text-title-md text-on-surface">${sessieSel.titel}</span>
+        <span class="font-label text-label-sm text-primary">${sessieFocus(sessieSel)}</span>
+      </div>
+      <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+        ${statusBadge(soort)}
+        <span class="material-symbols-outlined ${herstelSel ? 'text-outline' : 'text-primary'}" aria-hidden="true">${herstelSel ? 'bedtime' : 'fitness_center'}</span>
+      </div>
+    </div>`;
+
+  const huidigePrio = state.instellingen.prioriteit || '';
+  const prioChips = PRIO_OPTIES.map(([val, lbl]) => {
+    const actief = huidigePrio === val;
+    const c = actief ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-high text-on-surface-variant border-outline-variant';
+    return `<button type="button" data-prio="${val}" class="px-gutter-md py-gutter-xs rounded-full border ${c} font-label text-label-sm">${lbl}</button>`;
+  }).join('');
 
   return `
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
@@ -327,10 +340,17 @@ function trainingskalender(state) {
       </header>
       <div class="grid grid-cols-7 gap-gutter-xs">${koppen}</div>
       <div class="grid grid-cols-7 gap-gutter-xs">${cellen.join('')}</div>
-      <div class="flex items-center gap-gutter-lg pt-gutter-xs">
+      <div class="flex items-center gap-gutter-md flex-wrap pt-gutter-xs">
         <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant"><span class="w-3 h-3 rounded-sm bg-success-container"></span>Gedaan</span>
         <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant"><span class="w-3 h-3 rounded-sm bg-error-container/50"></span>Gemist</span>
-        <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant"><span class="w-3 h-3 rounded-sm ring-2 ring-primary"></span>Vandaag</span>
+        <span class="font-label text-label-sm text-outline">Tik een dag voor details</span>
+      </div>
+
+      ${detail}
+
+      <div class="flex flex-col gap-gutter-xs pt-gutter-xs border-t border-outline-variant">
+        <span class="font-label text-label-sm text-on-surface-variant">Korte-termijn prioriteit — voegt een extra blok toe aan elke training</span>
+        <div class="flex items-center gap-gutter-sm flex-wrap">${prioChips}</div>
       </div>
     </article>`;
 }
@@ -411,5 +431,21 @@ export function init(root, { state, rerender }) {
     await verwijderDag(bewerkDatum);
     bewerkDatum = null;
     await rerender();
+  });
+
+  // Kalender: dag selecteren voor details
+  root.querySelectorAll('[data-kaldag]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      kalenderSelectie = btn.getAttribute('data-kaldag');
+      await rerender();
+    });
+  });
+
+  // Korte-termijn prioriteit
+  root.querySelectorAll('[data-prio]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      await setInstelling('prioriteit', btn.getAttribute('data-prio'));
+      await rerender();
+    });
   });
 }

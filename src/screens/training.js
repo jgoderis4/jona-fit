@@ -1,6 +1,6 @@
 // Training — Fase 2: toont de sessie van vandaag uit de 14-daagse cyclus.
 // Rondes afvinken en afronden worden opgeslagen in IndexedDB.
-import { sessieVoorDag, OEFENINGEN, categorieVan, sessieFocus } from '../data/trainingen.js';
+import { sessieVoorDag, OEFENINGEN, categorieVan, sessieFocus, extraBlok } from '../data/trainingen.js';
 import { patchDag } from '../data/db.js';
 import { spierMapSvg } from '../data/spieren.js';
 
@@ -150,7 +150,11 @@ export function render(state) {
   // Eigen oefeningen die in de routines mogen, per categorie bij het juiste blok.
   const customs = (state.eigenOefeningen || []).filter((o) => o.inRoutine !== false);
 
-  const blokkenHtml = sessie.blokken.map((b, idx) => {
+  // Prioriteit-blok (korte-termijn focus) op niet-hersteldagen.
+  const prioBlok = isHerstel ? null : extraBlok(state.instellingen?.prioriteit, state.cyclusDag);
+  const alleBlokken = prioBlok ? [...sessie.blokken, prioBlok] : sessie.blokken;
+
+  const blokkenHtml = alleBlokken.map((b, idx) => {
     const blokCat = categorieVan(b.refs[0]);
     const extra = isHerstel ? [] : customs.filter((c) => (c.categorie || 'boven') === blokCat);
     const items = [

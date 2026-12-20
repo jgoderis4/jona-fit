@@ -371,5 +371,22 @@ export const CATEGORIE_LABEL = {
   boven: 'Kettlebell & dumbbell',
 };
 
+// Korte labels voor prioriteit/extra-blok.
+export const CATEGORIE_KORT = { buik: 'buikspieren', cali: 'calisthenics', boven: 'kettlebell' };
+
 // Volgorde waarin categorieën getoond worden.
 export const CATEGORIE_VOLGORDE = ['buik', 'cali', 'boven'];
+
+export function oefeningenVanCategorie(cat) {
+  return Object.keys(OEFENINGEN).filter((ref) => categorieVan(ref) === cat);
+}
+
+// Extra-blok op basis van een gekozen prioriteit (2 oefeningen, varieert per cyclusdag).
+export function extraBlok(prioriteit, cyclusDag) {
+  if (!prioriteit || !CATEGORIE_KORT[prioriteit]) return null;
+  const refs = oefeningenVanCategorie(prioriteit);
+  if (refs.length === 0) return null;
+  const i = ((cyclusDag - 1) * 2) % refs.length;
+  const gekozen = [refs[i], refs[(i + 1) % refs.length]];
+  return { titel: `Extra: ${CATEGORIE_KORT[prioriteit]}`, duurLabel: '4 min', rondes: 2, refs: gekozen };
+}

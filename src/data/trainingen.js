@@ -154,6 +154,78 @@ export const OEFENINGEN = {
     repsNormaal: '3 × 12', repsLicht: '3 × 10', demo: 'press',
     videoQuery: 'kettlebell overhead tricep extension form', videoId: 'DBiDUQJTo6A',
   },
+
+  // --- Calisthenics (lichaamsgewicht-kracht) ---
+  pushup: {
+    naam: 'Push-up',
+    spieren: 'Borst · triceps · core',
+    techniek: 'Lichaam in één lijn, handen iets buiten de schouders, zak tot de borst net boven de grond en duw krachtig omhoog.',
+    repsNormaal: '3 × 12', repsLicht: '3 × 8 (op knieën)', demo: 'press',
+    videoQuery: 'push up proper form', videoId: 'mECzqUIDWfU',
+  },
+  diamondpushup: {
+    naam: 'Diamond push-up',
+    spieren: 'Triceps · borst',
+    techniek: 'Handen vormen een driehoek onder de borst. Zak gecontroleerd, ellebogen dicht bij het lichaam, duw omhoog.',
+    repsNormaal: '3 × 10', repsLicht: '3 × 6 (op knieën)', demo: 'press',
+    videoQuery: 'diamond push up form', videoId: 'zYvT_ZWPvIg',
+  },
+  widepushup: {
+    naam: 'Wide push-up',
+    spieren: 'Borst · schouders',
+    techniek: 'Handen breder dan de schouders. Zak tot de borst net boven de grond, houd het lichaam in één lijn.',
+    repsNormaal: '3 × 12', repsLicht: '3 × 8 (op knieën)', demo: 'press',
+    videoQuery: 'wide push up form', videoId: '8J38Eydh9bo',
+  },
+  pikepushup: {
+    naam: 'Pike push-up',
+    spieren: 'Schouders · triceps',
+    techniek: 'Heupen hoog (omgekeerde V), zak met het hoofd richting de grond tussen de handen en duw weer omhoog.',
+    repsNormaal: '3 × 10', repsLicht: '3 × 6', demo: 'press',
+    videoQuery: 'pike push up form', videoId: 'XckEEwa1BPI',
+  },
+  burpee: {
+    naam: 'Burpee',
+    spieren: 'Full body · conditie',
+    techniek: 'Zak naar de grond, spring de voeten naar achter (push-up), spring terug naar voren en spring omhoog.',
+    repsNormaal: '3 × 10', repsLicht: '3 × 6 (zonder sprong)', demo: 'core',
+    videoQuery: 'burpee proper form', videoId: 'fZx6nxKMq4E',
+  },
+  superman: {
+    naam: 'Superman',
+    spieren: 'Onderrug · bovenrug · bilspieren',
+    techniek: 'Lig op je buik, til armen en benen tegelijk op, knijp de rug- en bilspieren en zak gecontroleerd terug.',
+    repsNormaal: '3 × 15', repsLicht: '3 × 10', demo: 'row',
+    videoQuery: 'superman back exercise form', videoId: 'hhq86gJvrvo',
+  },
+  inchworm: {
+    naam: 'Inchworm',
+    spieren: 'Core · schouders · hamstrings',
+    techniek: 'Scharnier voorover, loop met je handen naar een plank, loop terug en kom omhoog. Vloeiend en gecontroleerd.',
+    repsNormaal: '3 × 8', repsLicht: '3 × 5', demo: 'row',
+    videoQuery: 'inchworm exercise form', videoId: 'gk7gh9n10dg',
+  },
+  commandoplank: {
+    naam: 'Commando plank',
+    spieren: 'Core · schouders · triceps',
+    techniek: 'Wissel van onderarm-plank naar hoge plank en terug, arm voor arm. Houd de heupen stil (niet wiebelen).',
+    repsNormaal: '3 × 30 sec', repsLicht: '3 × 20 sec', demo: 'hold',
+    videoQuery: 'commando plank up down form', videoId: 'qXrgWjZLh2c',
+  },
+  jumpsquat: {
+    naam: 'Jump squat',
+    spieren: 'Quadriceps · bilspieren · conditie',
+    techniek: 'Zak in een halve squat en spring explosief omhoog. Land zacht met gebogen knieën en zak meteen door.',
+    repsNormaal: '3 × 12', repsLicht: '3 × 8', demo: 'press',
+    videoQuery: 'jump squat form', videoId: 'Azl5tkCzDcc',
+  },
+  splitsquat: {
+    naam: 'Split squat',
+    spieren: 'Quadriceps · bilspieren',
+    techniek: 'Gespreide stand (één voet voor), zak recht naar beneden tot de achterste knie bijna de grond raakt. Wissel van been.',
+    repsNormaal: '3 × 10 p/been', repsLicht: '3 × 8 p/been', demo: 'press',
+    videoQuery: 'bodyweight split squat form', videoId: 'REflwhg0jNs',
+  },
 };
 
 // Spiergroepen per oefening (voor het visuele spierfiguurtje).
@@ -179,6 +251,16 @@ const SPIERGROEPEN = {
   halo: ['schouders', 'bovenrug'],
   curl: ['biceps'],
   tricepext: ['triceps'],
+  pushup: ['borst', 'triceps', 'buikRecht'],
+  diamondpushup: ['triceps', 'borst'],
+  widepushup: ['borst', 'schouders'],
+  pikepushup: ['schouders', 'triceps'],
+  burpee: ['quadriceps', 'borst', 'buikRecht'],
+  superman: ['onderrug', 'bovenrug', 'bilspieren'],
+  inchworm: ['buikRecht', 'schouders', 'hamstrings'],
+  commandoplank: ['buikRecht', 'buikSchuin', 'schouders'],
+  jumpsquat: ['quadriceps', 'bilspieren'],
+  splitsquat: ['quadriceps', 'bilspieren'],
 };
 for (const [key, groepen] of Object.entries(SPIERGROEPEN)) {
   if (OEFENINGEN[key]) OEFENINGEN[key].spiergroepen = groepen;
@@ -195,9 +277,9 @@ export const CYCLUS = [
   { dag: 1, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
     blokken: [blok('Buikspieren', '7 min', 3, ['crunch', 'bicycle']), blok('Kettlebell', '8 min', 3, ['swing', 'gobletsquat'])] },
-  { dag: 2, type: 'kettlebell', titel: 'Kettlebell — full body', duurMin: 18,
-    materiaal: ['Kettlebell 12 kg'],
-    blokken: [blok('Kettlebell-circuit', '14 min', 3, ['swing', 'gobletsquat', 'row', 'overheadpress'])] },
+  { dag: 2, type: 'kettlebell', titel: 'Kettlebell & push', duurMin: 20,
+    materiaal: ['Kettlebell 12 kg', 'Mat'],
+    blokken: [blok('Kettlebell', '11 min', 3, ['swing', 'gobletsquat', 'row']), blok('Calisthenics', '6 min', 3, ['pushup', 'diamondpushup'])] },
   { dag: 3, type: 'core', titel: 'Buikspieren', duurMin: 16,
     materiaal: ['Mat'],
     blokken: [blok('Core', '12 min', 3, ['crunch', 'beenheffen', 'obliquecrunch', 'plank'])] },
@@ -206,19 +288,19 @@ export const CYCLUS = [
     blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'bicycle']), blok('Kettlebell', '8 min', 3, ['deadlift', 'row'])] },
   { dag: 5, type: 'herstel', titel: 'Herstel & mobiliteit', duurMin: 12,
     materiaal: ['Mat'],
-    blokken: [blok('Rustig bewegen', '10 min', 1, ['plank'])] },
-  { dag: 6, type: 'kettlebell', titel: 'Kettlebell — full body', duurMin: 18,
-    materiaal: ['Kettlebell 12 kg'],
-    blokken: [blok('Kettlebell-circuit', '14 min', 3, ['deadlift', 'reverselunge', 'row', 'halo'])] },
+    blokken: [blok('Rustig bewegen', '10 min', 2, ['inchworm'])] },
+  { dag: 6, type: 'kettlebell', titel: 'Kettlebell & push', duurMin: 20,
+    materiaal: ['Kettlebell 12 kg', 'Mat'],
+    blokken: [blok('Kettlebell', '11 min', 3, ['deadlift', 'reverselunge', 'row']), blok('Calisthenics', '6 min', 3, ['pikepushup', 'superman'])] },
   { dag: 7, type: 'core', titel: 'Buikspieren', duurMin: 16,
     materiaal: ['Mat'],
     blokken: [blok('Core', '12 min', 3, ['reversecrunch', 'bicycle', 'sideplank', 'mountainclimbers'])] },
   { dag: 8, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
     blokken: [blok('Buikspieren', '7 min', 3, ['crunch', 'russiantwist']), blok('Kettlebell', '8 min', 3, ['swing', 'overheadpress'])] },
-  { dag: 9, type: 'kettlebell', titel: 'Kettlebell — benen & armen', duurMin: 18,
-    materiaal: ['Kettlebell 12 kg', 'Dumbbell'],
-    blokken: [blok('Kettlebell-circuit', '14 min', 3, ['gobletsquat', 'sumosquat', 'curl', 'tricepext'])] },
+  { dag: 9, type: 'kettlebell', titel: 'Kettlebell & conditie', duurMin: 20,
+    materiaal: ['Kettlebell 12 kg', 'Dumbbell', 'Mat'],
+    blokken: [blok('Kettlebell', '11 min', 3, ['gobletsquat', 'sumosquat', 'curl', 'tricepext']), blok('Calisthenics', '6 min', 3, ['burpee', 'jumpsquat', 'splitsquat'])] },
   { dag: 10, type: 'herstel', titel: 'Herstel & mobiliteit', duurMin: 12,
     materiaal: ['Mat'],
     blokken: [blok('Rustig bewegen', '10 min', 1, ['plank'])] },
@@ -228,9 +310,9 @@ export const CYCLUS = [
   { dag: 12, type: 'combo', titel: 'Buikspieren & Kettlebell', duurMin: 17,
     materiaal: ['Mat', 'Kettlebell 12 kg'],
     blokken: [blok('Buikspieren', '7 min', 3, ['flutterkicks', 'reversecrunch']), blok('Kettlebell', '8 min', 3, ['swing', 'halo'])] },
-  { dag: 13, type: 'kettlebell', titel: 'Kettlebell — full body', duurMin: 18,
-    materiaal: ['Kettlebell 12 kg'],
-    blokken: [blok('Kettlebell-circuit', '14 min', 3, ['row', 'overheadpress', 'reverselunge', 'tricepext'])] },
+  { dag: 13, type: 'kettlebell', titel: 'Kettlebell & push', duurMin: 20,
+    materiaal: ['Kettlebell 12 kg', 'Mat'],
+    blokken: [blok('Kettlebell', '11 min', 3, ['row', 'overheadpress', 'reverselunge']), blok('Calisthenics', '6 min', 3, ['widepushup', 'commandoplank'])] },
   { dag: 14, type: 'core', titel: 'Buikspieren — afsluiter', duurMin: 16,
     materiaal: ['Mat'],
     blokken: [blok('Core', '12 min', 3, ['crunch', 'bicycle', 'sideplank', 'woodchopper'])] },
@@ -245,12 +327,22 @@ const BUIK_OEFENINGEN = new Set([
   'crunch', 'reversecrunch', 'beenheffen', 'bicycle', 'russiantwist',
   'sideplank', 'obliquecrunch', 'flutterkicks', 'plank', 'mountainclimbers', 'woodchopper',
 ]);
+const CALI_OEFENINGEN = new Set([
+  'pushup', 'diamondpushup', 'widepushup', 'pikepushup', 'burpee',
+  'superman', 'inchworm', 'commandoplank', 'jumpsquat', 'splitsquat',
+]);
 
 export function categorieVan(ref) {
-  return BUIK_OEFENINGEN.has(ref) ? 'buik' : 'boven';
+  if (BUIK_OEFENINGEN.has(ref)) return 'buik';
+  if (CALI_OEFENINGEN.has(ref)) return 'cali';
+  return 'boven';
 }
 
 export const CATEGORIE_LABEL = {
   buik: 'Buikspieren · abs & obliques',
+  cali: 'Calisthenics · lichaamsgewicht',
   boven: 'Kettlebell & dumbbell',
 };
+
+// Volgorde waarin categorieën getoond worden.
+export const CATEGORIE_VOLGORDE = ['buik', 'cali', 'boven'];

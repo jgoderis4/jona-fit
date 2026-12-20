@@ -1,6 +1,6 @@
 // Oefeningen — bibliotheek van alle oefeningen (ingebouwd + zelf toegevoegd).
 // Toont per oefening een demo-thumbnail (tik = video), spieren, reps en techniek.
-import { OEFENINGEN, categorieVan, CATEGORIE_LABEL } from '../data/trainingen.js';
+import { OEFENINGEN, categorieVan, CATEGORIE_LABEL, CATEGORIE_VOLGORDE } from '../data/trainingen.js';
 import { voegEigenOefeningToe, verwijderEigenOefening } from '../data/db.js';
 import { zoekVideoId, foutTekst } from '../data/youtube.js';
 import { spierMapSvg } from '../data/spieren.js';
@@ -77,7 +77,8 @@ function toevoegForm() {
         <span class="font-label text-label-sm text-on-surface-variant">Categorie</span>
         <select name="categorie" class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
           <option value="boven">Kettlebell &amp; dumbbell</option>
-          <option value="buik">Buikspieren · calisthenics</option>
+          <option value="cali">Calisthenics · lichaamsgewicht</option>
+          <option value="buik">Buikspieren · abs &amp; obliques</option>
         </select>
       </label>
       ${veld('spieren', 'Spieren', 'text', 'bv. Rug · schouders')}
@@ -112,7 +113,7 @@ export function render(state) {
 
   let inhoud;
   if (filter === 'alles') {
-    inhoud = ['buik', 'boven'].map((cat) => {
+    inhoud = CATEGORIE_VOLGORDE.map((cat) => {
       const groep = items.filter((it) => it.categorie === cat);
       return `
         <section class="flex flex-col gap-gutter-sm">
@@ -130,13 +131,14 @@ export function render(state) {
       <p class="font-body text-body-md text-on-surface-variant">Alle ${totaal} oefeningen die de app kent. Tik op een demo om de video te bekijken.</p>
     </section>
 
-    <div class="flex items-center justify-between gap-gutter-sm">
-      <div role="tablist" aria-label="Filter" class="flex items-center gap-gutter-sm">
+    <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+      <div role="tablist" aria-label="Filter" class="flex items-center gap-gutter-sm flex-wrap">
         ${chip('alles', 'Alles', filter === 'alles')}
         ${chip('buik', 'Buik', filter === 'buik')}
-        ${chip('boven', 'Boven', filter === 'boven')}
+        ${chip('cali', 'Cali', filter === 'cali')}
+        ${chip('boven', 'KB', filter === 'boven')}
       </div>
-      <button id="btn-oef-toevoegen" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+      <button id="btn-oef-toevoegen" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm shrink-0">
         <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>Toevoegen
       </button>
     </div>

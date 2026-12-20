@@ -59,7 +59,6 @@ const MIJLPALEN = [
   { icon: 'monitor_weight', label: '-1 kg', check: (s) => s.verloren >= 1 },
   { icon: 'monitor_weight', label: '-2,5 kg', check: (s) => s.verloren >= 2.5 },
   { icon: 'monitor_weight', label: '-5 kg', check: (s) => s.verloren >= 5 },
-  { icon: 'photo_camera', label: '1e foto', check: (s) => s.fotosAantal >= 1 },
 ];
 
 function mijlpalen(state) {

@@ -1,10 +1,15 @@
 // Fotodagboek — Fase 3: foto's lokaal in IndexedDB (blobs), vergelijken en verwijderen.
-import { voegFotoToe, getAlleFotos, verwijderFoto } from '../data/db.js';
+// Privacy: foto's kunnen achter een pincode-slot (lokaal, hash opgeslagen).
+import { voegFotoToe, getAlleFotos, verwijderFoto, setInstelling } from '../data/db.js';
 import { formatGewicht, datumLang, vandaagISO } from '../data/model.js';
 
 // Selectie voor vergelijken (max 2 id's) en bijgehouden object-URL's.
 let selectie = [];
 let objectUrls = [];
+// Ontgrendeld voor deze sessie (reset bij herladen van de app).
+let ontgrendeld = false;
+// Inline pincode-formulier zichtbaar?
+let pinFormOpen = false;
 
 function revokeUrls() {
   objectUrls.forEach((u) => URL.revokeObjectURL(u));
@@ -16,32 +21,15 @@ function urlVoor(blob) {
   return u;
 }
 
-export function render() {
-  return `
-    <section aria-label="Progressiefoto toevoegen" class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs">
-        <h2 class="font-headline text-headline-lg-mobile text-on-surface">Fotodagboek</h2>
-        <p class="font-body text-body-md text-on-surface-variant">Foto's blijven lokaal op je toestel en worden gekoppeld aan je daggewicht.</p>
-      </div>
-      <div class="grid grid-cols-2 gap-gutter-md">
-        <button id="btn-foto-camera" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-primary-container active:scale-95 transition-colors duration-state-change rounded-md px-gutter-md py-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
-          <span class="font-label text-label-lg">Foto maken</span>
-        </button>
-        <button id="btn-foto-galerij" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest active:scale-95 transition-colors duration-state-change rounded-md px-gutter-md py-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_photo_alternate</span>
-          <span class="font-label text-label-lg">Filmrol</span>
-        </button>
-      </div>
-      <input id="input-foto-camera" type="file" accept="image/*" capture="user" class="hidden" />
-      <input id="input-foto-galerij" type="file" accept="image/*" class="hidden" />
-    </section>
+// SHA-256 hash van de pincode — zo staat de code nooit als platte tekst opgeslagen.
+async function hashPin(pin) {
+  const data = new TextEncoder().encode(String(pin));
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
-    <div id="foto-inhoud" class="flex flex-col gap-gutter-lg">
-      <div class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant text-center">
-        <p class="font-body text-body-md text-on-surface-variant">Foto's laden…</p>
-      </div>
-    </div>`;
+export function render() {
+  return `<div id="foto-root" class="flex flex-col gap-gutter-lg"></div>`;
 }
 
 function vergelijkBlok(fotos) {
@@ -112,55 +100,209 @@ function archiefBlok(fotos) {
   </section>`;
 }
 
+// --- Pincode-slot schermen -------------------------------------------------
+function slotScherm() {
+  return `
+    <section aria-label="Foto's vergrendeld" class="flex flex-col items-center gap-gutter-md py-gutter-lg text-center">
+      <span class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-surface-container-high text-primary">
+        <span class="material-symbols-outlined" style="font-size:36px" aria-hidden="true">lock</span>
+      </span>
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-lg-mobile text-on-surface">Foto's beveiligd</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Voer je pincode in om je foto's te bekijken.</p>
+      </div>
+      <input id="pin-invoer" type="password" inputmode="numeric" autocomplete="off" maxlength="12"
+        class="w-40 text-center tracking-[0.5em] bg-surface-container-high text-on-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-mono text-title-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+      <p id="pin-fout" class="font-label text-label-sm text-error hidden">Onjuiste pincode. Probeer opnieuw.</p>
+      <button id="pin-ontgrendel" type="button" class="inline-flex items-center gap-gutter-sm bg-primary text-on-primary hover:bg-primary-container active:scale-95 transition-colors rounded-md px-gutter-lg py-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock_open</span>
+        <span class="font-label text-label-lg">Ontgrendelen</span>
+      </button>
+    </section>`;
+}
+
+function normaleUI(heeftPin) {
+  const slotKnoppen = heeftPin
+    ? `<button id="btn-vergrendel" type="button" class="inline-flex items-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest active:scale-95 transition-colors rounded-full px-gutter-md py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+         <span class="material-symbols-outlined text-body-lg" aria-hidden="true">lock</span>
+         <span class="font-label text-label-sm">Vergrendelen</span>
+       </button>
+       <button id="btn-pin-uit" type="button" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-error active:scale-95 transition-colors rounded-full px-gutter-sm py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+         <span class="material-symbols-outlined text-body-lg" aria-hidden="true">lock_reset</span>
+         <span class="font-label text-label-sm">Pincode uitzetten</span>
+       </button>`
+    : `<button id="btn-pin-aan" type="button" class="inline-flex items-center gap-gutter-xs bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest active:scale-95 transition-colors rounded-full px-gutter-md py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+         <span class="material-symbols-outlined text-body-lg" aria-hidden="true">lock</span>
+         <span class="font-label text-label-sm">Beveilig met pincode</span>
+       </button>`;
+
+  const pinForm = pinFormOpen ? `
+    <div class="bg-surface-container rounded-lg p-gutter-md border border-primary flex flex-col gap-gutter-sm">
+      <p class="font-label text-label-lg text-on-surface">Kies een pincode (min. 4 cijfers)</p>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <input id="pin-nieuw" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Pincode"
+          class="bg-surface-container-high text-on-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-mono text-body-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        <input id="pin-herhaal" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Herhaal"
+          class="bg-surface-container-high text-on-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-mono text-body-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+      </div>
+      <p id="pin-set-fout" class="font-label text-label-sm text-error hidden"></p>
+      <div class="flex items-center gap-gutter-sm justify-end">
+        <button id="btn-pin-annuleer" type="button" class="font-label text-label-sm text-on-surface-variant px-gutter-md py-1.5">Annuleren</button>
+        <button id="btn-pin-opslaan" type="button" class="inline-flex items-center gap-gutter-xs bg-primary text-on-primary hover:bg-primary-container active:scale-95 transition-colors rounded-md px-gutter-md py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="font-label text-label-sm">Pincode instellen</span>
+        </button>
+      </div>
+    </div>` : '';
+
+  return `
+    <section aria-label="Progressiefoto toevoegen" class="flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-lg-mobile text-on-surface">Fotodagboek</h2>
+          <p class="font-body text-body-md text-on-surface-variant">Foto's blijven lokaal op je toestel en worden gekoppeld aan je daggewicht.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">${slotKnoppen}</div>
+      ${pinForm}
+      <div class="grid grid-cols-2 gap-gutter-md">
+        <button id="btn-foto-camera" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-primary-container active:scale-95 transition-colors duration-state-change rounded-md px-gutter-md py-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+          <span class="font-label text-label-lg">Foto maken</span>
+        </button>
+        <button id="btn-foto-galerij" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest active:scale-95 transition-colors duration-state-change rounded-md px-gutter-md py-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_photo_alternate</span>
+          <span class="font-label text-label-lg">Filmrol</span>
+        </button>
+      </div>
+      <input id="input-foto-camera" type="file" accept="image/*" capture="user" class="hidden" />
+      <input id="input-foto-galerij" type="file" accept="image/*" class="hidden" />
+    </section>
+
+    <div id="foto-inhoud" class="flex flex-col gap-gutter-lg">
+      <div class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant text-center">
+        <p class="font-body text-body-md text-on-surface-variant">Foto's laden…</p>
+      </div>
+    </div>`;
+}
+
 export function init(root, { state }) {
-  const inhoud = root.querySelector('#foto-inhoud');
-  const inputCamera = root.querySelector('#input-foto-camera');
-  const inputGalerij = root.querySelector('#input-foto-galerij');
+  const wortel = root.querySelector('#foto-root');
+  const pinHash = state.instellingen?.fotoPincode || null;
 
-  root.querySelector('#btn-foto-camera')?.addEventListener('click', () => inputCamera.click());
-  root.querySelector('#btn-foto-galerij')?.addEventListener('click', () => inputGalerij.click());
-
-  const opslaan = async (file) => {
-    if (!file) return;
-    const fotos = await getAlleFotos();
-    const label = fotos.length === 0 ? 'Startmeting' : 'Voorzijde';
-    const gewichtKg = state.vandaag?.gewichtKg ?? state.laatsteGewicht ?? null;
-    await voegFotoToe({ datum: vandaagISO(), blob: file, gewichtKg, label });
-    await laadFotos();
-  };
-  inputCamera?.addEventListener('change', (e) => opslaan(e.target.files[0]));
-  inputGalerij?.addEventListener('change', (e) => opslaan(e.target.files[0]));
-
-  async function laadFotos() {
-    const fotos = await getAlleFotos();
-    revokeUrls();
-    if (fotos.length === 0) {
-      inhoud.innerHTML = `<article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant text-center flex flex-col gap-gutter-xs">
-        <span class="material-symbols-outlined text-primary" style="font-size:40px" aria-hidden="true">add_a_photo</span>
-        <p class="font-body text-body-md text-on-surface-variant">Nog geen foto's. Maak je eerste progressiefoto.</p>
-      </article>`;
-      return;
+  // Hertekent het hele scherm op basis van slot-status.
+  function toon() {
+    if (pinHash && !ontgrendeld) {
+      wortel.innerHTML = slotScherm();
+      wireSlot();
+    } else {
+      wortel.innerHTML = normaleUI(!!pinHash);
+      wireNormaal();
     }
-    // Ongeldige selectie-id's opruimen
-    selectie = selectie.filter((id) => fotos.some((f) => f.id === id));
-    inhoud.innerHTML = vergelijkBlok(fotos) + archiefBlok(fotos);
-
-    inhoud.querySelectorAll('[data-select]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = Number(btn.getAttribute('data-select'));
-        if (selectie.includes(id)) selectie = selectie.filter((x) => x !== id);
-        else { selectie.push(id); if (selectie.length > 2) selectie.shift(); }
-        laadFotos();
-      });
-    });
-    inhoud.querySelectorAll('[data-delete]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        if (!confirm('Deze foto verwijderen?')) return;
-        await verwijderFoto(Number(btn.getAttribute('data-delete')));
-        await laadFotos();
-      });
-    });
   }
 
-  laadFotos();
+  // --- Slotscherm (pincode invoeren) ---
+  function wireSlot() {
+    const invoer = wortel.querySelector('#pin-invoer');
+    const fout = wortel.querySelector('#pin-fout');
+    const probeer = async () => {
+      const ingevoerd = invoer.value.trim();
+      if (!ingevoerd) return;
+      if ((await hashPin(ingevoerd)) === pinHash) {
+        ontgrendeld = true;
+        toon();
+      } else {
+        fout.classList.remove('hidden');
+        invoer.value = '';
+        invoer.focus();
+      }
+    };
+    wortel.querySelector('#pin-ontgrendel')?.addEventListener('click', probeer);
+    invoer?.addEventListener('keydown', (e) => { if (e.key === 'Enter') probeer(); });
+    invoer?.focus();
+  }
+
+  // --- Normaal scherm (foto's + slotbeheer) ---
+  function wireNormaal() {
+    const inhoud = wortel.querySelector('#foto-inhoud');
+    const inputCamera = wortel.querySelector('#input-foto-camera');
+    const inputGalerij = wortel.querySelector('#input-foto-galerij');
+
+    wortel.querySelector('#btn-foto-camera')?.addEventListener('click', () => inputCamera.click());
+    wortel.querySelector('#btn-foto-galerij')?.addEventListener('click', () => inputGalerij.click());
+
+    // Slotbeheer
+    wortel.querySelector('#btn-vergrendel')?.addEventListener('click', () => { ontgrendeld = false; toon(); });
+    wortel.querySelector('#btn-pin-aan')?.addEventListener('click', () => { pinFormOpen = true; toon(); });
+    wortel.querySelector('#btn-pin-annuleer')?.addEventListener('click', () => { pinFormOpen = false; toon(); });
+    wortel.querySelector('#btn-pin-opslaan')?.addEventListener('click', async () => {
+      const a = wortel.querySelector('#pin-nieuw').value.trim();
+      const b = wortel.querySelector('#pin-herhaal').value.trim();
+      const fout = wortel.querySelector('#pin-set-fout');
+      const toonFout = (t) => { fout.textContent = t; fout.classList.remove('hidden'); };
+      if (a.length < 4) return toonFout('Gebruik minstens 4 cijfers.');
+      if (a !== b) return toonFout('De twee pincodes zijn niet gelijk.');
+      const hash = await hashPin(a);
+      await setInstelling('fotoPincode', hash);
+      state.instellingen.fotoPincode = hash;
+      pinFormOpen = false;
+      ontgrendeld = true;
+      alert('Pincode ingesteld. De volgende keer vraagt de app deze code voordat je foto\'s zichtbaar zijn.');
+      // Volledige herinit zodat de knoppen de nieuwe status tonen.
+      window.location.reload();
+    });
+    wortel.querySelector('#btn-pin-uit')?.addEventListener('click', async () => {
+      const ingevoerd = (prompt('Voer je huidige pincode in om de beveiliging uit te zetten:') || '').trim();
+      if (!ingevoerd) return;
+      if ((await hashPin(ingevoerd)) !== pinHash) { alert('Onjuiste pincode.'); return; }
+      await setInstelling('fotoPincode', null);
+      state.instellingen.fotoPincode = null;
+      alert('Pincode uitgezet. Je foto\'s zijn weer zonder code zichtbaar.');
+      window.location.reload();
+    });
+
+    const opslaan = async (file) => {
+      if (!file) return;
+      const fotos = await getAlleFotos();
+      const label = fotos.length === 0 ? 'Startmeting' : 'Voorzijde';
+      const gewichtKg = state.vandaag?.gewichtKg ?? state.laatsteGewicht ?? null;
+      await voegFotoToe({ datum: vandaagISO(), blob: file, gewichtKg, label });
+      await laadFotos();
+    };
+    inputCamera?.addEventListener('change', (e) => opslaan(e.target.files[0]));
+    inputGalerij?.addEventListener('change', (e) => opslaan(e.target.files[0]));
+
+    async function laadFotos() {
+      const fotos = await getAlleFotos();
+      revokeUrls();
+      if (fotos.length === 0) {
+        inhoud.innerHTML = `<article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant text-center flex flex-col gap-gutter-xs">
+          <span class="material-symbols-outlined text-primary" style="font-size:40px" aria-hidden="true">add_a_photo</span>
+          <p class="font-body text-body-md text-on-surface-variant">Nog geen foto's. Maak je eerste progressiefoto.</p>
+        </article>`;
+        return;
+      }
+      selectie = selectie.filter((id) => fotos.some((f) => f.id === id));
+      inhoud.innerHTML = vergelijkBlok(fotos) + archiefBlok(fotos);
+
+      inhoud.querySelectorAll('[data-select]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-select'));
+          if (selectie.includes(id)) selectie = selectie.filter((x) => x !== id);
+          else { selectie.push(id); if (selectie.length > 2) selectie.shift(); }
+          laadFotos();
+        });
+      });
+      inhoud.querySelectorAll('[data-delete]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Deze foto verwijderen?')) return;
+          await verwijderFoto(Number(btn.getAttribute('data-delete')));
+          await laadFotos();
+        });
+      });
+    }
+
+    laadFotos();
+  }
+
+  toon();
 }

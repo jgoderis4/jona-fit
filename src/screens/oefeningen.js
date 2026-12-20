@@ -2,6 +2,7 @@
 // Toont per oefening een demo-thumbnail (tik = video), spieren, reps en techniek.
 import { OEFENINGEN, categorieVan, CATEGORIE_LABEL } from '../data/trainingen.js';
 import { voegEigenOefeningToe, verwijderEigenOefening } from '../data/db.js';
+import { zoekVideoId, foutTekst } from '../data/youtube.js';
 
 let filter = 'alles'; // 'alles' | 'buik' | 'boven'
 let toevoegenOpen = false;
@@ -83,10 +84,15 @@ function toevoegForm() {
         ${veld('repsLicht', 'Reps (lichter)', 'text', 'bv. 3 × 8')}
       </div>
       ${veld('techniek', 'Techniek', 'text', 'Korte uitleg van de uitvoering')}
-      ${veld('video', 'YouTube-link of video-id (optioneel)', 'url', 'https://youtube.com/watch?v=…')}
+      ${veld('video', 'YouTube-link of id — leeg laten = automatisch zoeken op naam', 'url', 'Leeg = app zoekt zelf')}
+      <label class="flex items-center gap-gutter-sm">
+        <input id="oef-inroutine" name="inRoutine" type="checkbox" checked class="w-5 h-5 rounded border-outline-variant bg-surface-container-lowest text-primary focus:ring-primary" />
+        <span class="font-body text-body-md text-on-surface">Opnemen in mijn trainingen (${CATEGORIE_LABEL.boven.split(' · ')[0]}/${CATEGORIE_LABEL.buik.split(' · ')[0]}-blok)</span>
+      </label>
+      <p id="oef-form-feedback" class="font-label text-label-sm text-on-surface-variant" hidden></p>
       <div class="flex items-center justify-end gap-gutter-sm">
         <button id="oef-annuleer" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-surface-container-highest text-on-surface font-label text-label-lg">Annuleer</button>
-        <button type="submit" class="px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg">Toevoegen</button>
+        <button id="oef-opslaan" type="submit" class="px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg">Toevoegen</button>
       </div>
     </form>`;
 }
@@ -138,7 +144,7 @@ export function render(state) {
     ${inhoud}`;
 }
 
-export function init(root, { rerender }) {
+export function init(root, { state, rerender }) {
   root.querySelectorAll('[data-filter]').forEach((btn) => {
     btn.addEventListener('click', async () => { filter = btn.getAttribute('data-filter'); await rerender(); });
   });
@@ -157,6 +163,29 @@ export function init(root, { rerender }) {
     const f = e.target;
     const naam = f.naam.value.trim();
     if (!naam) { f.naam.focus(); return; }
+
+    let videoId = parseYtId(f.video.value);
+    const feedback = f.querySelector('#oef-form-feedback');
+    const knop = f.querySelector('#oef-opslaan');
+
+    // Geen handmatige link? Probeer automatisch te zoeken met de API-sleutel.
+    if (!videoId) {
+      const apiKey = state.instellingen?.youtubeApiKey;
+      if (apiKey) {
+        knop.disabled = true;
+        knop.textContent = 'Video zoeken…';
+        try {
+          videoId = await zoekVideoId(naam, apiKey);
+        } catch (err) {
+          feedback.hidden = false;
+          feedback.className = 'font-label text-label-sm text-warning';
+          feedback.textContent = foutTekst(err.message) + ' Oefening wordt zonder video opgeslagen.';
+        }
+        knop.disabled = false;
+        knop.textContent = 'Toevoegen';
+      }
+    }
+
     await voegEigenOefeningToe({
       naam,
       categorie: f.categorie.value,
@@ -164,8 +193,9 @@ export function init(root, { rerender }) {
       repsNormaal: f.repsNormaal.value.trim(),
       repsLicht: f.repsLicht.value.trim(),
       techniek: f.techniek.value.trim(),
-      videoId: parseYtId(f.video.value),
+      videoId,
       demo: 'core',
+      inRoutine: f.inRoutine.checked,
     });
     toevoegenOpen = false;
     await rerender();

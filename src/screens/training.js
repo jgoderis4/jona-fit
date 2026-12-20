@@ -1,6 +1,6 @@
 // Training — Fase 2: toont de sessie van vandaag uit de 14-daagse cyclus.
 // Rondes afvinken en afronden worden opgeslagen in IndexedDB.
-import { sessieVoorDag, OEFENINGEN } from '../data/trainingen.js';
+import { sessieVoorDag, OEFENINGEN, categorieVan } from '../data/trainingen.js';
 import { patchDag } from '../data/db.js';
 
 // Ephemeer binnen de sessie (resetten bij afronden/herladen is prima).
@@ -107,9 +107,9 @@ function demoVlak(oef, domId) {
     </div>`;
 }
 
-function rondeKnoppen(ref, rondes, afgevinkt) {
+function rondeKnoppen(key, rondes, afgevinkt) {
   return Array.from({ length: rondes }, (_, i) => {
-    const id = `${ref}-r${i + 1}`;
+    const id = `${key}-r${i + 1}`;
     const aan = afgevinkt.has(id);
     const cls = aan
       ? 'bg-primary text-on-primary border-primary'
@@ -118,21 +118,20 @@ function rondeKnoppen(ref, rondes, afgevinkt) {
   }).join('');
 }
 
-function oefeningKaart(ref, rondes, afgevinkt, domId) {
-  const oef = OEFENINGEN[ref];
+function oefeningKaart(oef, key, rondes, afgevinkt, domId, eigen = false) {
   if (!oef) return '';
-  const reps = licht ? oef.repsLicht : oef.repsNormaal;
+  const reps = (licht ? oef.repsLicht : oef.repsNormaal) || '';
   return `
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
       ${demoVlak(oef, domId)}
       <div>
-        <h3 class="font-title text-title-md text-on-surface">${oef.naam}</h3>
-        <p class="font-mono text-mono-sm text-primary tabular-nums" data-rep-target data-normal="${oef.repsNormaal}" data-light="${oef.repsLicht}">${reps}</p>
+        <h3 class="font-title text-title-md text-on-surface">${oef.naam}${eigen ? ' <span class="font-label text-label-sm text-primary align-middle">· Eigen</span>' : ''}</h3>
+        <p class="font-mono text-mono-sm text-primary tabular-nums" data-rep-target data-normal="${oef.repsNormaal || ''}" data-light="${oef.repsLicht || ''}">${reps}</p>
       </div>
-      <p class="font-body text-body-md text-on-surface-variant">${oef.techniek}</p>
+      ${oef.techniek ? `<p class="font-body text-body-md text-on-surface-variant">${oef.techniek}</p>` : ''}
       <div class="flex items-center gap-gutter-sm flex-wrap">
         <span class="font-label text-label-sm text-outline">Rondes:</span>
-        ${rondeKnoppen(ref, rondes, afgevinkt)}
+        ${rondeKnoppen(key, rondes, afgevinkt)}
       </div>
     </article>`;
 }
@@ -143,14 +142,25 @@ export function render(state) {
   const voltooid = !!state.vandaag?.trainingVoltooid;
   const isHerstel = sessie.type === 'herstel';
 
-  const blokkenHtml = sessie.blokken.map((b, idx) => `
+  // Eigen oefeningen die in de routines mogen, per categorie bij het juiste blok.
+  const customs = (state.eigenOefeningen || []).filter((o) => o.inRoutine !== false);
+
+  const blokkenHtml = sessie.blokken.map((b, idx) => {
+    const blokCat = categorieVan(b.refs[0]);
+    const extra = isHerstel ? [] : customs.filter((c) => (c.categorie || 'boven') === blokCat);
+    const items = [
+      ...b.refs.map((ref) => ({ oef: OEFENINGEN[ref], key: ref, eigen: false })),
+      ...extra.map((c) => ({ oef: c, key: `eigen-${c.id}`, eigen: true })),
+    ];
+    return `
     <section aria-label="${b.titel}" class="flex flex-col gap-gutter-sm">
       <div class="flex items-center justify-between px-gutter-xs">
         <h2 class="font-title text-title-md text-on-surface">${idx + 2}. ${b.titel}${b.rondes > 1 ? ` (${b.rondes} rondes)` : ''}</h2>
         <span class="font-mono text-mono-sm text-primary tabular-nums">${b.duurLabel}</span>
       </div>
-      ${b.refs.map((ref, ri) => oefeningKaart(ref, b.rondes, afgevinkt, `ytp-${idx}-${ri}`)).join('')}
-    </section>`).join('');
+      ${items.map((it, ri) => oefeningKaart(it.oef, it.key, b.rondes, afgevinkt, `ytp-${idx}-${ri}`, it.eigen)).join('')}
+    </section>`;
+  }).join('');
 
   return `
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">

@@ -26,7 +26,9 @@ Lokaal op iPhone/iPad testen: host `dist/` via HTTPS, open in Safari â†’ Deel â†
 
 ## Schermen
 
-Vijf tabs: **Overzicht**, **Training**, **Oefeningen** (bibliotheek van alle oefeningen met demo/spieren/reps + filter op categorie; **zelf oefeningen toevoegen** met YouTube-link, lokaal opgeslagen), **Fotodagboek**, **Instellingen**.
+Vijf tabs: **Overzicht**, **Training**, **Oefeningen** (bibliotheek + **zelf oefeningen toevoegen**), **Fotodagboek**, **Instellingen**.
+
+**Eigen oefeningen:** toevoegen op naam; met een YouTube Data API-sleutel (in Instellingen) haalt de app de demo-video **automatisch** op (`src/data/youtube.js`), anders plak je zelf een link. Met de optie "opnemen in trainingen" verschijnen ze in het juiste blok (buik/boven) van de routines, inclusief reps en rondes.
 
 ## Projectstructuur
 

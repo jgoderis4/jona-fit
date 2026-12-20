@@ -91,6 +91,27 @@ export function render(state) {
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
       <header class="flex items-center justify-between gap-gutter-sm">
         <div>
+          <h3 class="font-title text-title-md text-on-surface">Video's automatisch ophalen</h3>
+          <p class="font-body text-body-md text-on-surface-variant">Plak een gratis YouTube Data API-sleutel. Daarna haalt de app bij nieuwe oefeningen zelf een demo-video op.</p>
+        </div>
+        <span class="material-symbols-outlined text-primary" aria-hidden="true">smart_display</span>
+      </header>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-on-surface-variant">YouTube API-sleutel</span>
+        <input id="input-yt-key" type="text" value="${i.youtubeApiKey ? i.youtubeApiKey : ''}" placeholder="AIza…" autocomplete="off" spellcheck="false" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-mono text-mono-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
+      </label>
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" class="font-label text-label-sm text-primary">Sleutel aanmaken ↗</a>
+        <div class="flex items-center gap-gutter-sm">
+          <span id="yt-key-feedback" class="font-label text-label-sm text-success" hidden>Opgeslagen</span>
+          <button id="btn-yt-key" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg">Opslaan</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div>
           <h3 class="font-title text-title-md text-on-surface">Back-up &amp; lokale opslag</h3>
           <p class="font-body text-body-md text-on-surface-variant">Alles staat lokaal in IndexedDB. Maak regelmatig een back-up inclusief foto's.</p>
         </div>
@@ -171,6 +192,15 @@ export function init(root, { state, rerender }) {
     maakEnDownloadIcs();
     icsLabel.textContent = '.ics gedownload — open om toe te voegen';
     setTimeout(() => (icsLabel.textContent = 'Agenda-afspraken (.ics) maken'), 3000);
+  });
+
+  // YouTube API-sleutel
+  const ytKeyInput = root.querySelector('#input-yt-key');
+  const ytKeyFb = root.querySelector('#yt-key-feedback');
+  root.querySelector('#btn-yt-key')?.addEventListener('click', async () => {
+    await setInstelling('youtubeApiKey', ytKeyInput.value.trim());
+    ytKeyFb.hidden = false;
+    setTimeout(() => (ytKeyFb.hidden = true), 2000);
   });
 
   // Back-up

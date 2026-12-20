@@ -91,10 +91,15 @@ function demoVlak(oef, domId) {
   const youtube = oef.videoId
     ? `https://www.youtube.com/watch?v=${oef.videoId}`
     : `https://www.youtube.com/results?search_query=${encodeURIComponent(oef.videoQuery || oef.naam)}`;
-  // Met videoId: YouTube IFrame-API-speler (gedempt, loop); bij embed-fout → terug naar animatie.
-  const media = oef.videoId
-    ? `<div id="${domId}" data-yt="${oef.videoId}" data-demo="${oef.demo}" class="w-full h-full"></div>`
-    : demoAnimation(oef.demo);
+  // Prioriteit: bewegende GIF-loop > YouTube-speler (gedempt) > stille animatie.
+  let media;
+  if (oef.gif) {
+    media = `<img src="${oef.gif}" alt="Demo ${oef.naam}" loading="lazy" class="w-full h-full object-contain bg-surface-container-lowest" />`;
+  } else if (oef.videoId) {
+    media = `<div id="${domId}" data-yt="${oef.videoId}" data-demo="${oef.demo}" class="w-full h-full"></div>`;
+  } else {
+    media = demoAnimation(oef.demo);
+  }
   return `
     <div class="relative w-full aspect-video rounded-md overflow-hidden bg-surface-container-lowest border border-outline-variant">
       ${media}

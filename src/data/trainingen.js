@@ -266,6 +266,20 @@ for (const [key, groepen] of Object.entries(SPIERGROEPEN)) {
   if (OEFENINGEN[key]) OEFENINGEN[key].spiergroepen = groepen;
 }
 
+// Korte bewegende demo-GIF's (ExerciseDB via jsDelivr-CDN) waar een goede match bestaat.
+// Oefeningen zonder GIF vallen terug op de ingesloten video.
+export const GIF_BASE = 'https://cdn.jsdelivr.net/gh/omercotkd/exercises-gifs@main/assets/';
+const GIF_IDS = {
+  crunch: '0274', reversecrunch: '0872', beenheffen: '0865', russiantwist: '0687',
+  sideplank: '0705', obliquecrunch: '1495', flutterkicks: '0459', mountainclimbers: '0630',
+  swing: '0549', gobletsquat: '1760', row: '0541', curl: '0294', tricepext: '0430',
+  pushup: '0662', diamondpushup: '0283', widepushup: '1311', burpee: '1160',
+  inchworm: '1471', jumpsquat: '0514', splitsquat: '2368',
+};
+for (const [key, id] of Object.entries(GIF_IDS)) {
+  if (OEFENINGEN[key]) OEFENINGEN[key].gif = `${GIF_BASE}${id}.gif`;
+}
+
 const OPWARMING = 'Schoudercirkels & cat-cow — maak bovenrug, schouders en heupen rustig warm.';
 const AFSLUITING = 'Rustige stretch (hamstrings + cobra) en diepe neusademhaling.';
 

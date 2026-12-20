@@ -19,6 +19,14 @@ function parseYtId(invoer) {
 }
 
 function thumb(oef) {
+  if (oef.gif) {
+    const url = oef.videoId ? `https://www.youtube.com/watch?v=${oef.videoId}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(oef.videoQuery || oef.naam)}`;
+    return `
+      <a href="${url}" target="_blank" rel="noopener noreferrer" class="relative block w-full aspect-video rounded-md overflow-hidden bg-surface-container-lowest border border-outline-variant">
+        <img src="${oef.gif}" alt="Demo ${oef.naam}" loading="lazy" class="w-full h-full object-contain" />
+        ${oef.spieren ? `<span class="absolute left-gutter-sm top-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-scrim/70 text-on-surface font-label text-label-sm"><span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">exercise</span>${oef.spieren}</span>` : ''}
+      </a>`;
+  }
   if (oef.videoId) {
     const poster = `https://img.youtube.com/vi/${oef.videoId}/mqdefault.jpg`;
     const url = `https://www.youtube.com/watch?v=${oef.videoId}`;

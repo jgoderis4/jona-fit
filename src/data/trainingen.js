@@ -141,11 +141,11 @@ export const OEFENINGEN = {
     videoQuery: 'kettlebell halo form', videoId: 'z8f3M4xImto',
   },
   curl: {
-    naam: 'Kettlebell bicep curl',
+    naam: 'Dumbbell bicep curl',
     spieren: 'Biceps',
-    techniek: 'Ellebogen langs het lichaam, krul de bel gecontroleerd omhoog, knijp bovenaan en laat langzaam zakken.',
+    techniek: 'Ellebogen langs het lichaam, krul de dumbbell gecontroleerd omhoog, knijp bovenaan en laat langzaam zakken.',
     repsNormaal: '3 × 12', repsLicht: '3 × 10', demo: 'row',
-    videoQuery: 'kettlebell bicep curl form', videoId: 'bnMLooFV4yY',
+    videoQuery: 'dumbbell bicep curl form', videoId: 'bnMLooFV4yY',
   },
   tricepext: {
     naam: 'Kettlebell tricep extension',
@@ -189,7 +189,7 @@ export const CYCLUS = [
     materiaal: ['Mat', 'Kettlebell 12 kg'],
     blokken: [blok('Buikspieren', '7 min', 3, ['crunch', 'russiantwist']), blok('Kettlebell', '8 min', 3, ['swing', 'overheadpress'])] },
   { dag: 9, type: 'kettlebell', titel: 'Kettlebell — benen & armen', duurMin: 18,
-    materiaal: ['Kettlebell 12 kg'],
+    materiaal: ['Kettlebell 12 kg', 'Dumbbell'],
     blokken: [blok('Kettlebell-circuit', '14 min', 3, ['gobletsquat', 'sumosquat', 'curl', 'tricepext'])] },
   { dag: 10, type: 'herstel', titel: 'Herstel & mobiliteit', duurMin: 12,
     materiaal: ['Mat'],
@@ -224,5 +224,5 @@ export function categorieVan(ref) {
 
 export const CATEGORIE_LABEL = {
   buik: 'Buikspieren · abs & obliques',
-  boven: 'Kettlebell · full body',
+  boven: 'Kettlebell & dumbbell',
 };

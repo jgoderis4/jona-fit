@@ -21,6 +21,29 @@ function formatDelta(delta) {
   };
 }
 
+function doelVoortgang(state) {
+  const start = state.instellingen.startgewicht;
+  const doel = state.instellingen.streefMax ?? 90;
+  const huidig = state.laatsteGewicht ?? start;
+  if (start == null || start <= doel) return '';
+  const totaal = start - doel;
+  const geboekt = Math.max(0, Math.min(totaal, start - huidig));
+  const pct = Math.round((geboekt / totaal) * 100);
+  const bereikt = huidig <= doel;
+  const teGaan = Math.max(0, Math.round((huidig - doel) * 10) / 10).toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `
+    <div class="flex flex-col gap-gutter-xs">
+      <div class="flex items-center justify-between">
+        <span class="font-label text-label-sm text-on-surface-variant">Doelvoortgang</span>
+        <span class="font-mono text-mono-sm text-primary tabular-nums">${bereikt ? 'Doel bereikt 🎉' : pct + '%'}</span>
+      </div>
+      <div class="w-full h-2.5 bg-surface-container-lowest rounded-full overflow-hidden">
+        <div class="h-full bg-primary rounded-full transition-all duration-surface-enter" style="width: ${pct}%;"></div>
+      </div>
+      ${bereikt ? '' : `<span class="font-label text-label-sm text-outline tabular-nums">Nog ${teGaan} kg tot ${doel} kg</span>`}
+    </div>`;
+}
+
 function weegGrafiek(reeks, instellingen) {
   const punten = reeks.slice(-14);
   if (punten.length < 2) {
@@ -176,6 +199,7 @@ export function render(state) {
           <p class="font-body text-body-md text-on-surface-variant text-balance">Start ${formatGewicht(state.instellingen.startgewicht)} → ${streefMin}–${streefMax} kg</p>
         </div>
       </header>
+      ${doelVoortgang(state)}
       ${weegGrafiek(state.reeksGewicht, state.instellingen)}
     </article>
 

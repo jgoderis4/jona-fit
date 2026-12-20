@@ -2,6 +2,7 @@
 // Rondes afvinken en afronden worden opgeslagen in IndexedDB.
 import { sessieVoorDag, OEFENINGEN, categorieVan } from '../data/trainingen.js';
 import { patchDag } from '../data/db.js';
+import { spierMapSvg } from '../data/spieren.js';
 
 // Ephemeer binnen de sessie (resetten bij afronden/herladen is prima).
 let licht = false;
@@ -129,6 +130,10 @@ function oefeningKaart(oef, key, rondes, afgevinkt, domId, eigen = false) {
         <p class="font-mono text-mono-sm text-primary tabular-nums" data-rep-target data-normal="${oef.repsNormaal || ''}" data-light="${oef.repsLicht || ''}">${reps}</p>
       </div>
       ${oef.techniek ? `<p class="font-body text-body-md text-on-surface-variant">${oef.techniek}</p>` : ''}
+      ${oef.spiergroepen ? `<div class="flex items-center gap-gutter-md">
+        <div class="w-28 shrink-0 bg-surface-container-low rounded-md p-gutter-xs border border-outline-variant">${spierMapSvg(oef.spiergroepen)}</div>
+        <span class="font-label text-label-sm text-on-surface-variant">${oef.spieren || ''}</span>
+      </div>` : ''}
       <div class="flex items-center gap-gutter-sm flex-wrap">
         <span class="font-label text-label-sm text-outline">Rondes:</span>
         ${rondeKnoppen(key, rondes, afgevinkt)}

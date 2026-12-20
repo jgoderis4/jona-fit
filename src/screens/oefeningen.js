@@ -3,6 +3,7 @@
 import { OEFENINGEN, categorieVan, CATEGORIE_LABEL } from '../data/trainingen.js';
 import { voegEigenOefeningToe, verwijderEigenOefening } from '../data/db.js';
 import { zoekVideoId, foutTekst } from '../data/youtube.js';
+import { spierMapSvg } from '../data/spieren.js';
 
 let filter = 'alles'; // 'alles' | 'buik' | 'boven'
 let toevoegenOpen = false;
@@ -43,12 +44,13 @@ function kaart(item) {
         <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0">${oef.repsNormaal || ''}</span>
       </div>
       ${oef.techniek ? `<p class="font-body text-body-md text-on-surface-variant">${oef.techniek}</p>` : ''}
-      <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
-        <div class="flex items-center gap-gutter-sm flex-wrap">
-          ${oef.spieren ? `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-surface-container-high font-label text-label-sm text-on-surface-variant">${oef.spieren}</span>` : ''}
+      <div class="flex items-center gap-gutter-md">
+        ${oef.spiergroepen ? `<div class="w-28 shrink-0 bg-surface-container-low rounded-md p-gutter-xs border border-outline-variant">${spierMapSvg(oef.spiergroepen)}</div>` : ''}
+        <div class="flex flex-col gap-gutter-xs">
+          ${oef.spieren ? `<span class="inline-flex items-center self-start px-gutter-sm py-0.5 rounded-full bg-surface-container-high font-label text-label-sm text-on-surface-variant">${oef.spieren}</span>` : ''}
           ${oef.repsLicht ? `<span class="font-label text-label-sm text-outline">Lichter: ${oef.repsLicht}</span>` : ''}
         </div>
-        ${eigen ? `<button type="button" data-delete-oef="${id}" aria-label="Eigen oefening verwijderen" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high text-on-surface hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete</span></button>` : ''}
+        ${eigen ? `<button type="button" data-delete-oef="${id}" aria-label="Eigen oefening verwijderen" class="ml-auto inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high text-on-surface hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete</span></button>` : ''}
       </div>
     </article>`;
 }

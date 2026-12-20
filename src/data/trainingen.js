@@ -156,6 +156,34 @@ export const OEFENINGEN = {
   },
 };
 
+// Spiergroepen per oefening (voor het visuele spierfiguurtje).
+const SPIERGROEPEN = {
+  crunch: ['buikRecht'],
+  reversecrunch: ['buikRecht'],
+  beenheffen: ['buikRecht'],
+  bicycle: ['buikRecht', 'buikSchuin'],
+  russiantwist: ['buikSchuin'],
+  sideplank: ['buikSchuin'],
+  obliquecrunch: ['buikSchuin'],
+  flutterkicks: ['buikRecht'],
+  plank: ['buikRecht', 'buikSchuin'],
+  mountainclimbers: ['buikRecht'],
+  woodchopper: ['buikSchuin'],
+  swing: ['bilspieren', 'hamstrings', 'onderrug'],
+  gobletsquat: ['quadriceps', 'bilspieren'],
+  deadlift: ['hamstrings', 'bilspieren', 'onderrug'],
+  row: ['lats', 'biceps'],
+  overheadpress: ['schouders', 'triceps'],
+  reverselunge: ['quadriceps', 'bilspieren'],
+  sumosquat: ['quadriceps', 'bilspieren'],
+  halo: ['schouders', 'bovenrug'],
+  curl: ['biceps'],
+  tricepext: ['triceps'],
+};
+for (const [key, groepen] of Object.entries(SPIERGROEPEN)) {
+  if (OEFENINGEN[key]) OEFENINGEN[key].spiergroepen = groepen;
+}
+
 const OPWARMING = 'Schoudercirkels & cat-cow — maak bovenrug, schouders en heupen rustig warm.';
 const AFSLUITING = 'Rustige stretch (hamstrings + cobra) en diepe neusademhaling.';
 

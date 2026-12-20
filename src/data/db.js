@@ -2,12 +2,13 @@
 import { openDB } from 'idb';
 
 const DB_NAME = 'jona-fit';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const STORES = {
   DAGEN: 'dagregistraties', // key: datum (YYYY-MM-DD)
   FOTOS: 'fotos', // key: id (auto) — gebruikt vanaf Fase 3
   INSTELLINGEN: 'instellingen', // key: key
+  EIGEN: 'eigenOefeningen', // key: id (auto) — zelf toegevoegde oefeningen
 };
 
 let dbPromise = null;
@@ -24,6 +25,9 @@ function getDB() {
         }
         if (!db.objectStoreNames.contains(STORES.INSTELLINGEN)) {
           db.createObjectStore(STORES.INSTELLINGEN, { keyPath: 'key' });
+        }
+        if (!db.objectStoreNames.contains(STORES.EIGEN)) {
+          db.createObjectStore(STORES.EIGEN, { keyPath: 'id', autoIncrement: true });
         }
       },
     });
@@ -94,6 +98,20 @@ export async function getAlleInstellingen() {
   return obj;
 }
 
+// --- Eigen oefeningen ------------------------------------------------------
+export async function voegEigenOefeningToe(oef) {
+  const db = await getDB();
+  return db.add(STORES.EIGEN, { ...oef, aangemaakt: new Date().toISOString() });
+}
+
+export async function getEigenOefeningen() {
+  return (await getDB()).getAll(STORES.EIGEN);
+}
+
+export async function verwijderEigenOefening(id) {
+  await (await getDB()).delete(STORES.EIGEN, id);
+}
+
 // --- Beheer ----------------------------------------------------------------
 export async function wisAlles() {
   const db = await getDB();
@@ -101,5 +119,6 @@ export async function wisAlles() {
     db.clear(STORES.DAGEN),
     db.clear(STORES.FOTOS),
     db.clear(STORES.INSTELLINGEN),
+    db.clear(STORES.EIGEN),
   ]);
 }

@@ -26,7 +26,7 @@ Lokaal op iPhone/iPad testen: host `dist/` via HTTPS, open in Safari â†’ Deel â†
 
 ## Schermen
 
-Vijf tabs: **Overzicht**, **Training**, **Oefeningen** (bibliotheek van alle oefeningen met demo/spieren/reps + filter op categorie), **Fotodagboek**, **Instellingen**.
+Vijf tabs: **Overzicht**, **Training**, **Oefeningen** (bibliotheek van alle oefeningen met demo/spieren/reps + filter op categorie; **zelf oefeningen toevoegen** met YouTube-link, lokaal opgeslagen), **Fotodagboek**, **Instellingen**.
 
 ## Projectstructuur
 

@@ -1,5 +1,5 @@
 // Datumhelpers en afgeleide app-status voor Jona Fit.
-import { getAlleDagen, getAlleInstellingen, setInstelling, getInstelling } from './db.js';
+import { getAlleDagen, getAlleInstellingen, setInstelling, getInstelling, getEigenOefeningen } from './db.js';
 
 export const CYCLUS_LENGTE = 14;
 
@@ -116,7 +116,9 @@ export function streak(dagen, referentieISO = vandaagISO()) {
 // Laadt alles en berekent de afgeleide status die de UI nodig heeft.
 export async function laadAppStatus() {
   await zorgVoorStandaard();
-  const [instellingen, dagen] = await Promise.all([getAlleInstellingen(), getAlleDagen()]);
+  const [instellingen, dagen, eigenOefeningen] = await Promise.all([
+    getAlleInstellingen(), getAlleDagen(), getEigenOefeningen(),
+  ]);
   const vISO = vandaagISO();
   const vandaag = dagen.find((d) => d.datum === vISO) || null;
 
@@ -137,5 +139,6 @@ export async function laadAppStatus() {
     laatsteGewicht,
     gewichtDelta,
     reeksGewicht: metGewicht.map((d) => ({ datum: d.datum, kg: d.gewichtKg })),
+    eigenOefeningen,
   };
 }

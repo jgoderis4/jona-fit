@@ -1,9 +1,20 @@
-// Oefeningen — bibliotheek van alle oefeningen die de app kent.
+// Oefeningen — bibliotheek van alle oefeningen (ingebouwd + zelf toegevoegd).
 // Toont per oefening een demo-thumbnail (tik = video), spieren, reps en techniek.
 import { OEFENINGEN, categorieVan, CATEGORIE_LABEL } from '../data/trainingen.js';
+import { voegEigenOefeningToe, verwijderEigenOefening } from '../data/db.js';
 
-// Actief filter: 'alles' | 'buik' | 'boven'
-let filter = 'alles';
+let filter = 'alles'; // 'alles' | 'buik' | 'boven'
+let toevoegenOpen = false;
+
+// YouTube-video-id uit URL of losse id halen.
+function parseYtId(invoer) {
+  if (!invoer) return '';
+  const t = invoer.trim();
+  const m = t.match(/(?:v=|\/shorts\/|\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(t)) return t;
+  return '';
+}
 
 function thumb(oef) {
   if (oef.videoId) {
@@ -13,63 +24,96 @@ function thumb(oef) {
       <a href="${url}" target="_blank" rel="noopener noreferrer" class="relative block w-full aspect-video rounded-md overflow-hidden bg-surface-container-lowest border border-outline-variant group">
         <img src="${poster}" alt="Demo ${oef.naam}" loading="lazy" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
         <span class="absolute inset-0 flex items-center justify-center">
-          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-scrim/60 text-primary">
-            <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
-          </span>
+          <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-scrim/60 text-primary"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span></span>
         </span>
-        <span class="absolute left-gutter-sm top-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-scrim/70 text-on-surface font-label text-label-sm">
-          <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">exercise</span>${oef.spieren}
-        </span>
+        ${oef.spieren ? `<span class="absolute left-gutter-sm top-gutter-sm inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-scrim/70 text-on-surface font-label text-label-sm"><span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">exercise</span>${oef.spieren}</span>` : ''}
       </a>`;
   }
-  return `<div class="w-full aspect-video rounded-md bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-outline">
-    <span class="material-symbols-outlined" style="font-size:36px" aria-hidden="true">exercise</span>
-  </div>`;
+  return `<div class="w-full aspect-video rounded-md bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-outline"><span class="material-symbols-outlined" style="font-size:36px" aria-hidden="true">exercise</span></div>`;
 }
 
-function kaart(ref, oef) {
+function kaart(item) {
+  const { oef, eigen, id } = item;
   return `
     <article class="bg-surface-container rounded-lg p-gutter-md border border-outline-variant flex flex-col gap-gutter-sm">
       ${thumb(oef)}
       <div class="flex items-start justify-between gap-gutter-sm">
-        <h3 class="font-title text-title-md text-on-surface">${oef.naam}</h3>
-        <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0">${oef.repsNormaal}</span>
+        <h3 class="font-title text-title-md text-on-surface">${oef.naam}${eigen ? ' <span class="font-label text-label-sm text-primary align-middle">· Eigen</span>' : ''}</h3>
+        <span class="font-mono text-mono-sm text-primary tabular-nums shrink-0">${oef.repsNormaal || ''}</span>
       </div>
-      <p class="font-body text-body-md text-on-surface-variant">${oef.techniek}</p>
-      <div class="flex items-center gap-gutter-sm flex-wrap">
-        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-surface-container-high font-label text-label-sm text-on-surface-variant">${oef.spieren}</span>
-        <span class="font-label text-label-sm text-outline">Lichter: ${oef.repsLicht}</span>
+      ${oef.techniek ? `<p class="font-body text-body-md text-on-surface-variant">${oef.techniek}</p>` : ''}
+      <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          ${oef.spieren ? `<span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-surface-container-high font-label text-label-sm text-on-surface-variant">${oef.spieren}</span>` : ''}
+          ${oef.repsLicht ? `<span class="font-label text-label-sm text-outline">Lichter: ${oef.repsLicht}</span>` : ''}
+        </div>
+        ${eigen ? `<button type="button" data-delete-oef="${id}" aria-label="Eigen oefening verwijderen" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high text-on-surface hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete</span></button>` : ''}
       </div>
     </article>`;
 }
 
 function chip(waarde, label, actief) {
-  const cls = actief
-    ? 'bg-primary text-on-primary border-primary'
-    : 'bg-surface-container-high text-on-surface-variant border-outline-variant';
+  const cls = actief ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-high text-on-surface-variant border-outline-variant';
   return `<button type="button" data-filter="${waarde}" class="px-gutter-md py-gutter-xs rounded-full border ${cls} font-label text-label-sm transition-colors duration-state-change">${label}</button>`;
 }
 
-export function render() {
-  const items = Object.entries(OEFENINGEN).filter(
-    ([ref]) => filter === 'alles' || categorieVan(ref) === filter,
-  );
-  const totaal = Object.keys(OEFENINGEN).length;
+function veld(naam, label, mode = 'text', placeholder = '') {
+  return `
+    <label class="flex flex-col gap-gutter-xs">
+      <span class="font-label text-label-sm text-on-surface-variant">${label}</span>
+      <input name="${naam}" type="text" inputmode="${mode}" placeholder="${placeholder}" class="w-full bg-surface-container-lowest text-on-surface placeholder-outline border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
+    </label>`;
+}
 
-  // Groeperen op categorie wanneer "alles"
+function toevoegForm() {
+  return `
+    <form id="oef-form" class="bg-surface-container rounded-lg p-gutter-lg border border-primary flex flex-col gap-gutter-md">
+      <h3 class="font-title text-title-md text-on-surface">Nieuwe oefening</h3>
+      ${veld('naam', 'Naam', 'text', 'bv. Kettlebell swing')}
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-on-surface-variant">Categorie</span>
+        <select name="categorie" class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          <option value="boven">Bovenlichaam · kettlebell</option>
+          <option value="buik">Buikspieren · calisthenics</option>
+        </select>
+      </label>
+      ${veld('spieren', 'Spieren', 'text', 'bv. Rug · schouders')}
+      <div class="grid grid-cols-2 gap-gutter-md">
+        ${veld('repsNormaal', 'Reps (normaal)', 'text', 'bv. 3 × 12')}
+        ${veld('repsLicht', 'Reps (lichter)', 'text', 'bv. 3 × 8')}
+      </div>
+      ${veld('techniek', 'Techniek', 'text', 'Korte uitleg van de uitvoering')}
+      ${veld('video', 'YouTube-link of video-id (optioneel)', 'url', 'https://youtube.com/watch?v=…')}
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button id="oef-annuleer" type="button" class="px-gutter-md py-gutter-sm rounded-md bg-surface-container-highest text-on-surface font-label text-label-lg">Annuleer</button>
+        <button type="submit" class="px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg">Toevoegen</button>
+      </div>
+    </form>`;
+}
+
+function alleItems(state) {
+  const ingebouwd = Object.entries(OEFENINGEN).map(([ref, oef]) => ({ key: ref, oef, categorie: categorieVan(ref), eigen: false }));
+  const eigen = (state.eigenOefeningen || []).map((o) => ({ key: `eigen-${o.id}`, oef: o, categorie: o.categorie || 'boven', eigen: true, id: o.id }));
+  return [...ingebouwd, ...eigen];
+}
+
+export function render(state) {
+  const items = alleItems(state);
+  const totaal = items.length;
+  const zichtbaar = items.filter((it) => filter === 'alles' || it.categorie === filter);
+
   let inhoud;
   if (filter === 'alles') {
-    const groepen = ['buik', 'boven'].map((cat) => {
-      const refs = Object.entries(OEFENINGEN).filter(([ref]) => categorieVan(ref) === cat);
+    inhoud = ['buik', 'boven'].map((cat) => {
+      const groep = items.filter((it) => it.categorie === cat);
       return `
         <section class="flex flex-col gap-gutter-sm">
-          <h2 class="font-title text-title-md text-on-surface px-gutter-xs">${CATEGORIE_LABEL[cat]} <span class="text-on-surface-variant">(${refs.length})</span></h2>
-          <div class="flex flex-col gap-gutter-md">${refs.map(([ref, oef]) => kaart(ref, oef)).join('')}</div>
+          <h2 class="font-title text-title-md text-on-surface px-gutter-xs">${CATEGORIE_LABEL[cat]} <span class="text-on-surface-variant">(${groep.length})</span></h2>
+          <div class="flex flex-col gap-gutter-md">${groep.map(kaart).join('')}</div>
         </section>`;
     }).join('');
-    inhoud = groepen;
   } else {
-    inhoud = `<div class="flex flex-col gap-gutter-md">${items.map(([ref, oef]) => kaart(ref, oef)).join('')}</div>`;
+    inhoud = `<div class="flex flex-col gap-gutter-md">${zichtbaar.map(kaart).join('')}</div>`;
   }
 
   return `
@@ -78,27 +122,59 @@ export function render() {
       <p class="font-body text-body-md text-on-surface-variant">Alle ${totaal} oefeningen die de app kent. Tik op een demo om de video te bekijken.</p>
     </section>
 
-    <div role="tablist" aria-label="Filter" class="flex items-center gap-gutter-sm">
-      ${chip('alles', 'Alles', filter === 'alles')}
-      ${chip('buik', 'Buikspieren', filter === 'buik')}
-      ${chip('boven', 'Bovenlichaam', filter === 'boven')}
+    <div class="flex items-center justify-between gap-gutter-sm">
+      <div role="tablist" aria-label="Filter" class="flex items-center gap-gutter-sm">
+        ${chip('alles', 'Alles', filter === 'alles')}
+        ${chip('buik', 'Buik', filter === 'buik')}
+        ${chip('boven', 'Boven', filter === 'boven')}
+      </div>
+      <button id="btn-oef-toevoegen" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
+        <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>Toevoegen
+      </button>
     </div>
 
-    ${inhoud}
+    ${toevoegenOpen ? toevoegForm() : ''}
 
-    <article class="bg-surface-container-low rounded-lg p-gutter-lg border border-outline-variant flex items-center justify-between gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs">
-        <h3 class="font-title text-title-md text-on-surface">Zelf een training samenstellen</h3>
-        <p class="font-body text-body-md text-on-surface-variant">Binnenkort: kies je eigen oefeningen en maak een losse sessie.</p>
-      </div>
-      <span class="material-symbols-outlined text-outline" aria-hidden="true">construction</span>
-    </article>`;
+    ${inhoud}`;
 }
 
 export function init(root, { rerender }) {
   root.querySelectorAll('[data-filter]').forEach((btn) => {
+    btn.addEventListener('click', async () => { filter = btn.getAttribute('data-filter'); await rerender(); });
+  });
+
+  root.querySelector('#btn-oef-toevoegen')?.addEventListener('click', async () => {
+    toevoegenOpen = !toevoegenOpen;
+    await rerender();
+  });
+  root.querySelector('#oef-annuleer')?.addEventListener('click', async () => {
+    toevoegenOpen = false;
+    await rerender();
+  });
+
+  root.querySelector('#oef-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const naam = f.naam.value.trim();
+    if (!naam) { f.naam.focus(); return; }
+    await voegEigenOefeningToe({
+      naam,
+      categorie: f.categorie.value,
+      spieren: f.spieren.value.trim(),
+      repsNormaal: f.repsNormaal.value.trim(),
+      repsLicht: f.repsLicht.value.trim(),
+      techniek: f.techniek.value.trim(),
+      videoId: parseYtId(f.video.value),
+      demo: 'core',
+    });
+    toevoegenOpen = false;
+    await rerender();
+  });
+
+  root.querySelectorAll('[data-delete-oef]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      filter = btn.getAttribute('data-filter');
+      if (!confirm('Deze eigen oefening verwijderen?')) return;
+      await verwijderEigenOefening(Number(btn.getAttribute('data-delete-oef')));
       await rerender();
     });
   });

@@ -1,6 +1,6 @@
 // Instellingen — Fase 4: profiel bewerken, stappendoel, .ics-herinneringen,
 // back-up export/import (incl. foto's) en lokale gegevens wissen.
-import { formatGewicht, parseGewicht } from '../data/model.js';
+import { formatGewicht, parseGewicht, toISO, datumLang } from '../data/model.js';
 import { setInstelling, wisAlles } from '../data/db.js';
 import { exporteerBackup, importeerBackup, maakEnDownloadIcs } from '../data/backup.js';
 
@@ -67,6 +67,26 @@ export function render(state) {
         <span id="step-goal-value" class="font-mono text-headline-md text-primary tabular-nums">${doel.toLocaleString('nl-NL')}</span>
         <button id="btn-goal-plus" type="button" aria-label="Stappendoel verhogen met 500" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </article>
+
+    <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div>
+          <h3 class="font-title text-title-md text-on-surface">Trainingscyclus</h3>
+          <p class="font-body text-body-md text-on-surface-variant">Dag 1 van het 14-daagse schema begint op deze datum.</p>
+        </div>
+        <span class="material-symbols-outlined text-primary" aria-hidden="true">calendar_month</span>
+      </header>
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-on-surface-variant">Startdatum (dag 1)</span>
+        <input id="input-cyclus-start" type="date" value="${i.cyclusStart || ''}" class="w-full bg-surface-container-lowest text-on-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-mono text-mono-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none" />
+      </label>
+      <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+        <span class="font-label text-label-sm text-on-surface-variant">Vandaag: dag ${state.cyclusDag} van ${state.cyclusLengte}${i.cyclusStart ? ` · start ${datumLang(i.cyclusStart)}` : ''}</span>
+        <button id="btn-cyclus-morgen" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest active:scale-95 transition-colors font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">calendar_add_on</span>Start morgen
         </button>
       </div>
     </article>
@@ -190,6 +210,20 @@ export function init(root, { state, rerender }) {
   };
   root.querySelector('#btn-goal-minus')?.addEventListener('click', () => { goal = Math.max(2000, goal - 500); toonEnBewaar(); });
   root.querySelector('#btn-goal-plus')?.addEventListener('click', () => { goal = Math.min(30000, goal + 500); toonEnBewaar(); });
+
+  // Trainingscyclus — startdatum
+  const cyclusInput = root.querySelector('#input-cyclus-start');
+  cyclusInput?.addEventListener('change', async () => {
+    if (!cyclusInput.value) return;
+    await setInstelling('cyclusStart', cyclusInput.value);
+    await rerender();
+  });
+  root.querySelector('#btn-cyclus-morgen')?.addEventListener('click', async () => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    await setInstelling('cyclusStart', toISO(d));
+    await rerender();
+  });
 
   // .ics
   const icsLabel = root.querySelector('#ics-label');

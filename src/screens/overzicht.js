@@ -1,10 +1,10 @@
 // Overzicht (home) — Fase 1: gekoppeld aan IndexedDB (echte opslag).
 import {
   vandaagISO, dagLabel, formatGewicht, formatStappen,
-  parseGewicht, parseStappen,
+  parseGewicht, parseStappen, cyclusDag, parseISO, toISO,
 } from '../data/model.js';
 import { patchDag, verwijderDag } from '../data/db.js';
-import { sessieVoorDag } from '../data/trainingen.js';
+import { sessieVoorDag, sessieFocus } from '../data/trainingen.js';
 
 // Welke dag wordt in het formulier bewerkt (null = vandaag).
 let bewerkDatum = null;
@@ -148,6 +148,8 @@ export function render(state) {
       </footer>
     </article>
 
+    ${komendeTrainingen(state)}
+
     <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant flex flex-col gap-gutter-md">
       <header class="flex items-center justify-between gap-gutter-sm">
         <div>
@@ -245,6 +247,40 @@ function dagQuote(state) {
       <span class="material-symbols-outlined text-primary" aria-hidden="true">format_quote</span>
       <p class="font-headline text-title-md text-on-surface text-balance">${QUOTES[idx]}</p>
     </article>`;
+}
+
+const WEEKDAG_NAMEN = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
+
+function komendeTrainingen(state) {
+  const start = state.instellingen.cyclusStart || state.vandaagISO;
+  const basis = parseISO(state.vandaagISO);
+  const rijen = [];
+  for (let i = 1; i <= 5; i++) {
+    const d = new Date(basis);
+    d.setDate(basis.getDate() + i);
+    const iso = toISO(d);
+    const cd = cyclusDag(start, iso);
+    const sessie = sessieVoorDag(cd);
+    const label = i === 1 ? 'Morgen' : i === 2 ? 'Overmorgen' : WEEKDAG_NAMEN[d.getDay()];
+    const herstel = sessie.type === 'herstel';
+    rijen.push(`
+      <div class="flex items-center justify-between gap-gutter-md bg-surface-container-low rounded-lg px-gutter-lg py-gutter-md border border-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-on-surface">${label} · dag ${cd}</span>
+          <span class="font-body text-body-md text-on-surface-variant">${sessie.titel}</span>
+          <span class="font-label text-label-sm text-primary">${sessieFocus(sessie)}</span>
+        </div>
+        <span class="material-symbols-outlined ${herstel ? 'text-outline' : 'text-primary'} text-title-md" aria-hidden="true">${herstel ? 'bedtime' : 'fitness_center'}</span>
+      </div>`);
+  }
+  return `
+    <section aria-label="Komende trainingen" class="flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between px-gutter-xs">
+        <h2 class="font-title text-title-md text-on-surface">Komende trainingen</h2>
+        <span class="font-label text-label-sm text-on-surface-variant">Volgende 5 dagen</span>
+      </div>
+      <div class="flex flex-col gap-gutter-sm">${rijen.join('')}</div>
+    </section>`;
 }
 
 function trainingskalender(state) {

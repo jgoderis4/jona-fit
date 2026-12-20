@@ -1,6 +1,6 @@
 // Training — Fase 2: toont de sessie van vandaag uit de 14-daagse cyclus.
 // Rondes afvinken en afronden worden opgeslagen in IndexedDB.
-import { sessieVoorDag, OEFENINGEN, categorieVan } from '../data/trainingen.js';
+import { sessieVoorDag, OEFENINGEN, categorieVan, sessieFocus } from '../data/trainingen.js';
 import { patchDag } from '../data/db.js';
 import { spierMapSvg } from '../data/spieren.js';
 
@@ -176,6 +176,10 @@ export function render(state) {
           <p class="font-body text-body-md text-on-surface-variant">${sessie.materiaal.join(' · ')}</p>
         </div>
       </header>
+      <div class="flex items-center gap-gutter-sm bg-surface-container-high rounded-md px-gutter-md py-gutter-sm border border-outline-variant">
+        <span class="material-symbols-outlined text-primary" aria-hidden="true">exercise</span>
+        <span class="font-body text-body-md text-on-surface">Vandaag werk je aan: <span class="font-label text-label-lg text-primary">${sessieFocus(sessie)}</span></span>
+      </div>
       <div class="bg-surface-container-lowest rounded-md p-gutter-md border border-outline-variant flex items-center justify-between gap-gutter-md">
         <div class="flex flex-col">
           <span class="font-label text-label-sm text-on-surface-variant">Sessietimer</span>

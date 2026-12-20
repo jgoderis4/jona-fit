@@ -322,6 +322,33 @@ export function sessieVoorDag(cyclusDag) {
   return CYCLUS[(cyclusDag - 1 + CYCLUS.length) % CYCLUS.length];
 }
 
+// Grove spier-focus van een sessie (voor "waar werk je vandaag aan").
+const SPIER_NAAR_AREA = {
+  buikRecht: 'buik', buikSchuin: 'buik',
+  onderrug: 'rug', bovenrug: 'rug', lats: 'rug',
+  schouders: 'schouders', borst: 'borst',
+  biceps: 'armen', triceps: 'armen',
+  quadriceps: 'benen', bilspieren: 'benen', hamstrings: 'benen',
+};
+const AREA_VOLGORDE = ['buik', 'borst', 'rug', 'schouders', 'armen', 'benen'];
+
+export function sessieFocus(sessie) {
+  if (!sessie) return '';
+  if (sessie.type === 'herstel') return 'mobiliteit & herstel';
+  const areas = new Set();
+  for (const b of sessie.blokken) {
+    for (const ref of b.refs) {
+      const oef = OEFENINGEN[ref];
+      (oef && oef.spiergroepen ? oef.spiergroepen : []).forEach((s) => {
+        const a = SPIER_NAAR_AREA[s];
+        if (a) areas.add(a);
+      });
+    }
+  }
+  const lijst = AREA_VOLGORDE.filter((a) => areas.has(a));
+  return lijst.length ? lijst.join(' · ') : sessie.titel;
+}
+
 // Categorie per oefening (voor de oefeningenbibliotheek).
 const BUIK_OEFENINGEN = new Set([
   'crunch', 'reversecrunch', 'beenheffen', 'bicycle', 'russiantwist',

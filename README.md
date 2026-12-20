@@ -24,6 +24,10 @@ npm run preview    # gebouwde app lokaal bekijken
 
 Lokaal op iPhone/iPad testen: host `dist/` via HTTPS, open in Safari → Deel → **Zet op beginscherm**.
 
+## Schermen
+
+Vijf tabs: **Overzicht**, **Training**, **Oefeningen** (bibliotheek van alle oefeningen met demo/spieren/reps + filter op categorie), **Fotodagboek**, **Instellingen**.
+
 ## Projectstructuur
 
 ```

@@ -3,6 +3,7 @@ import { registerSW } from 'virtual:pwa-register';
 
 import * as overzicht from './screens/overzicht.js';
 import * as training from './screens/training.js';
+import * as oefeningen from './screens/oefeningen.js';
 import * as fotodagboek from './screens/fotodagboek.js';
 import * as instellingen from './screens/instellingen.js';
 import { laadAppStatus } from './data/model.js';
@@ -12,6 +13,7 @@ registerSW({ immediate: true });
 const SCREENS = {
   overzicht: { mod: overzicht, label: 'Overzicht', icon: 'dashboard' },
   training: { mod: training, label: 'Training', icon: 'fitness_center' },
+  oefeningen: { mod: oefeningen, label: 'Oefeningen', icon: 'menu_book' },
   fotodagboek: { mod: fotodagboek, label: 'Fotodagboek', icon: 'photo_library' },
   instellingen: { mod: instellingen, label: 'Instellingen', icon: 'settings' },
 };
@@ -52,16 +54,16 @@ function renderNav(active) {
         : 'text-on-surface-variant hover:text-on-surface';
       const fill = isActive ? 'is-filled' : '';
       return `
-        <a href="#${key}" role="tab" aria-selected="${isActive}" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md ${cls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <a href="#${key}" role="tab" aria-selected="${isActive}" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-0.5 rounded-md ${cls} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-title-md ${fill}" aria-hidden="true">${icon}</span>
-          <span class="font-label text-label-sm">${label}</span>
+          <span class="font-label text-[10px] leading-tight text-center w-full truncate">${label}</span>
         </a>`;
     })
     .join('');
 
   return `
     <nav aria-label="Hoofdnavigatie" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-surface-container-low border-t border-outline-variant px-gutter-sm pt-gutter-sm pb-gutter-lg safe-bottom">
-      <div role="tablist" aria-label="App-schermen" class="grid grid-cols-4 gap-gutter-xs">${tabs}</div>
+      <div role="tablist" aria-label="App-schermen" class="grid grid-cols-5 gap-gutter-xs">${tabs}</div>
     </nav>`;
 }
 

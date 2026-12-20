@@ -211,3 +211,19 @@ export const CYCLUS = [
 export function sessieVoorDag(cyclusDag) {
   return CYCLUS[(cyclusDag - 1 + CYCLUS.length) % CYCLUS.length];
 }
+
+// Categorie per oefening (voor de oefeningenbibliotheek).
+const BUIK_OEFENINGEN = new Set([
+  'beenheffen', 'flutterkicks', 'bicycle', 'vups', 'hollow', 'plank',
+  'sideplank', 'mountainclimbers', 'reversecrunch', 'deadbug', 'russiantwist',
+]);
+
+export function categorieVan(ref) {
+  return BUIK_OEFENINGEN.has(ref) ? 'buik' : 'boven';
+}
+
+export const CATEGORIE_LABEL = {
+  buik: 'Buikspieren · calisthenics',
+  boven: 'Bovenlichaam · kettlebell',
+};
+

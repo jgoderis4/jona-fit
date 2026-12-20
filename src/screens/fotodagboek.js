@@ -8,8 +8,9 @@ let selectie = [];
 let objectUrls = [];
 // Ontgrendeld voor deze sessie (reset bij herladen van de app).
 let ontgrendeld = false;
-// Inline pincode-formulier zichtbaar?
-let pinFormOpen = false;
+// Inline formulieren zichtbaar?
+let pinFormOpen = false;   // pincode instellen
+let pinUitOpen = false;    // pincode uitzetten (vraagt huidige code)
 
 function revokeUrls() {
   objectUrls.forEach((u) => URL.revokeObjectURL(u));
@@ -154,6 +155,24 @@ function normaleUI(heeftPin) {
       </div>
     </div>` : '';
 
+  const pinUitForm = pinUitOpen ? `
+    <div class="bg-surface-container rounded-lg p-gutter-md border border-outline-variant flex flex-col gap-gutter-sm">
+      <p class="font-label text-label-lg text-on-surface">Pincode uitzetten — voer je huidige code in</p>
+      <input id="pin-uit-invoer" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Huidige pincode"
+        class="bg-surface-container-high text-on-surface border border-outline-variant rounded-md px-gutter-md py-gutter-sm font-mono text-body-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+      <p id="pin-uit-fout" class="font-label text-label-sm text-error hidden">Onjuiste pincode.</p>
+      <div class="flex items-center gap-gutter-sm justify-end">
+        <button id="btn-pin-uit-annuleer" type="button" class="font-label text-label-sm text-on-surface-variant px-gutter-md py-1.5">Annuleren</button>
+        <button id="btn-pin-uit-bevestig" type="button" class="inline-flex items-center gap-gutter-xs bg-error text-on-error hover:opacity-90 active:scale-95 transition-colors rounded-md px-gutter-md py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="font-label text-label-sm">Beveiliging uitzetten</span>
+        </button>
+      </div>
+    </div>` : '';
+
+  const beveiligdHint = heeftPin && !pinFormOpen && !pinUitOpen
+    ? `<p class="flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">lock</span>Je foto's zijn beveiligd met een pincode.</p>`
+    : '';
+
   return `
     <section aria-label="Progressiefoto toevoegen" class="flex flex-col gap-gutter-md">
       <div class="flex items-start justify-between gap-gutter-sm">
@@ -163,7 +182,9 @@ function normaleUI(heeftPin) {
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-gutter-sm">${slotKnoppen}</div>
+      ${beveiligdHint}
       ${pinForm}
+      ${pinUitForm}
       <div class="grid grid-cols-2 gap-gutter-md">
         <button id="btn-foto-camera" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary hover:bg-primary-container active:scale-95 transition-colors duration-state-change rounded-md px-gutter-md py-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
@@ -187,15 +208,16 @@ function normaleUI(heeftPin) {
 
 export function init(root, { state }) {
   const wortel = root.querySelector('#foto-root');
-  const pinHash = state.instellingen?.fotoPincode || null;
+  // Huidige pincode-hash dynamisch uit de status lezen (verandert bij instellen/uitzetten).
+  const huidigePin = () => state.instellingen?.fotoPincode || null;
 
   // Hertekent het hele scherm op basis van slot-status.
   function toon() {
-    if (pinHash && !ontgrendeld) {
+    if (huidigePin() && !ontgrendeld) {
       wortel.innerHTML = slotScherm();
       wireSlot();
     } else {
-      wortel.innerHTML = normaleUI(!!pinHash);
+      wortel.innerHTML = normaleUI(!!huidigePin());
       wireNormaal();
     }
   }
@@ -207,7 +229,7 @@ export function init(root, { state }) {
     const probeer = async () => {
       const ingevoerd = invoer.value.trim();
       if (!ingevoerd) return;
-      if ((await hashPin(ingevoerd)) === pinHash) {
+      if ((await hashPin(ingevoerd)) === huidigePin()) {
         ontgrendeld = true;
         toon();
       } else {
@@ -232,33 +254,46 @@ export function init(root, { state }) {
 
     // Slotbeheer
     wortel.querySelector('#btn-vergrendel')?.addEventListener('click', () => { ontgrendeld = false; toon(); });
-    wortel.querySelector('#btn-pin-aan')?.addEventListener('click', () => { pinFormOpen = true; toon(); });
+    wortel.querySelector('#btn-pin-aan')?.addEventListener('click', () => { pinFormOpen = true; pinUitOpen = false; toon(); });
     wortel.querySelector('#btn-pin-annuleer')?.addEventListener('click', () => { pinFormOpen = false; toon(); });
     wortel.querySelector('#btn-pin-opslaan')?.addEventListener('click', async () => {
       const a = wortel.querySelector('#pin-nieuw').value.trim();
       const b = wortel.querySelector('#pin-herhaal').value.trim();
       const fout = wortel.querySelector('#pin-set-fout');
       const toonFout = (t) => { fout.textContent = t; fout.classList.remove('hidden'); };
-      if (a.length < 4) return toonFout('Gebruik minstens 4 cijfers.');
+      if (!/^\d{4,}$/.test(a)) return toonFout('Gebruik minstens 4 cijfers.');
       if (a !== b) return toonFout('De twee pincodes zijn niet gelijk.');
       const hash = await hashPin(a);
       await setInstelling('fotoPincode', hash);
       state.instellingen.fotoPincode = hash;
       pinFormOpen = false;
-      ontgrendeld = true;
-      alert('Pincode ingesteld. De volgende keer vraagt de app deze code voordat je foto\'s zichtbaar zijn.');
-      // Volledige herinit zodat de knoppen de nieuwe status tonen.
-      window.location.reload();
+      ontgrendeld = true; // blijf in het fotodagboek; de code wordt pas de volgende keer gevraagd
+      toon();
     });
-    wortel.querySelector('#btn-pin-uit')?.addEventListener('click', async () => {
-      const ingevoerd = (prompt('Voer je huidige pincode in om de beveiliging uit te zetten:') || '').trim();
-      if (!ingevoerd) return;
-      if ((await hashPin(ingevoerd)) !== pinHash) { alert('Onjuiste pincode.'); return; }
-      await setInstelling('fotoPincode', null);
-      state.instellingen.fotoPincode = null;
-      alert('Pincode uitgezet. Je foto\'s zijn weer zonder code zichtbaar.');
-      window.location.reload();
-    });
+
+    // Pincode uitzetten — inline (geen prompt, werkt ook in de geïnstalleerde PWA)
+    wortel.querySelector('#btn-pin-uit')?.addEventListener('click', () => { pinUitOpen = true; pinFormOpen = false; toon(); });
+    wortel.querySelector('#btn-pin-uit-annuleer')?.addEventListener('click', () => { pinUitOpen = false; toon(); });
+    {
+      const uitInvoer = wortel.querySelector('#pin-uit-invoer');
+      const uitFout = wortel.querySelector('#pin-uit-fout');
+      const bevestigUit = async () => {
+        const ingevoerd = (uitInvoer?.value || '').trim();
+        if (!ingevoerd) return;
+        if ((await hashPin(ingevoerd)) !== huidigePin()) {
+          uitFout?.classList.remove('hidden');
+          uitInvoer.value = '';
+          uitInvoer.focus();
+          return;
+        }
+        await setInstelling('fotoPincode', null);
+        state.instellingen.fotoPincode = null;
+        pinUitOpen = false;
+        toon();
+      };
+      wortel.querySelector('#btn-pin-uit-bevestig')?.addEventListener('click', bevestigUit);
+      uitInvoer?.addEventListener('keydown', (e) => { if (e.key === 'Enter') bevestigUit(); });
+    }
 
     const opslaan = async (file) => {
       if (!file) return;
